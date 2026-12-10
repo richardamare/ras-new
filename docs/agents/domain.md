@@ -9,7 +9,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 
-`docs/adr/` holds technical decisions about this codebase. Product decisions are the owner's and live outside this repository; when a change contradicts one, ask the owner.
+`docs/adr/` holds every decision about ras, product and technical.
 
 ## File structure
 
