@@ -6,15 +6,13 @@ status: proposed
 approved-by: []
 approved-on:
 date: 2026-12-11
-source:
-  - conversation with the owner in T3 Code, <thread>, 2026-12-11
 ---
 
 # ADR-NNNN: The decision as one sentence
 
 ## Context
 
-The facts that forced the choice, taken only from the source. When the source gives no reason, this says "The source gives no reason."
+The facts that forced the choice. When no reason was given, this says "No reason was given."
 
 ## Decision
 

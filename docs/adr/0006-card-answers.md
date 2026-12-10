@@ -6,8 +6,6 @@ status: accepted
 approved-by: [owner]
 approved-on: 2026-12-11
 date: 2026-12-11
-source:
-  - conversation with the owner in T3 Code, ras-new vision thread, 2026-12-11
 ---
 
 # ADR-0006: A card is answered with the agent's buttons, a dismissal or a text reply
