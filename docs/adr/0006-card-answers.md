@@ -1,7 +1,25 @@
-# A card is answered with the agent's buttons, a dismissal or a text reply
+---
+title: A card is answered with the agent's buttons, a dismissal or a text reply
+description: The owner chose how a card gets answered.
+author: owner
+status: accepted
+approved-by: [owner]
+approved-on: 2026-12-11
+date: 2026-12-11
+source:
+  - conversation with the owner in T3 Code, ras-new vision thread, 2026-12-11
+---
 
-The agent gives each card one to three buttons of its own. Every card can also be dismissed with a reason (already handled, stale, not relevant, wrong context) or answered with a short text reply. Dismissal reasons feed back into what ras shows, and the text reply is what the owner sends from a chat agent on the phone, so the web app and chat share one answer path.
+# ADR-0006: A card is answered with the agent's buttons, a dismissal or a text reply
 
-## Considered Options
+## Context
 
-- A fixed approve, postpone and reject set. It keeps the agent from offering a choice of its own, such as "send version B".
+The owner chose how a card gets answered, out of a fixed approve, postpone and reject set, buttons from the agent, or buttons from the agent plus a dismissal and a text reply. The owner picked the last. The proposal noted that dismissal reasons can feed back into what ras shows, and that a text reply is what the owner sends from a chat agent on the phone.
+
+## Decision
+
+The agent gives each card one to three buttons of its own. Every card can also be dismissed with a reason, or answered with a short text reply. The reasons are already handled, stale, not relevant and wrong context.
+
+## Consequences
+
+The web app and chat agents share one answer path. A fixed button set would keep the agent from offering a choice of its own, such as "send version B".

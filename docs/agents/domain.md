@@ -9,7 +9,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 
-`docs/adr/` holds every decision about ras, product and technical.
+`docs/adr/` holds every decision about ras, product and technical. Write a new ADR from `docs/adr/TEMPLATE.md`; a changed decision gets a new ADR, and the old one gets `status: superseded` and `superseded-by: ADR-NNNN`.
 
 ## File structure
 
