@@ -18,17 +18,17 @@
   },
   "overrides": [
     {
-      "files": ["**/*.config.ts", "tools/oxlint/ras.ts"],
+      "files": ["**/*.config.ts", "tools/oxlint/*.ts"],
       "rules": {
         "import/no-default-export": "off"
       }
     },
     {
-      "files": ["tools/oxlint/ras.ts"],
+      "files": ["tools/oxlint/adr-status.ts"],
       "rules": {
-        "ras/adr-status": "error"
+        "adr/status": "error"
       }
     }
   ],
-  "jsPlugins": ["./tools/oxlint/ras.ts"]
+  "jsPlugins": ["./tools/oxlint/adr-status.ts"]
 }

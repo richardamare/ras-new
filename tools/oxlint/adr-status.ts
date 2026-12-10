@@ -31,9 +31,9 @@ const adrProblems = (cwd: string): ReadonlyArray<string> => {
 }
 
 const plugin = {
-  meta: { name: "ras" },
+  meta: { name: "adr" },
   rules: {
-    "adr-status": {
+    status: {
       create: (context: Context) => ({
         Program: (node: unknown) => {
           for (const message of adrProblems(context.cwd)) context.report({ node, message })
