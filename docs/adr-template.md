@@ -8,7 +8,7 @@ approved-on:
 date: 2026-12-11
 ---
 
-# ADR-NNNN: The decision as one sentence
+# The decision as one sentence
 
 ## Context
 
