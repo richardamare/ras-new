@@ -215,15 +215,11 @@
           min-height: 0;
           min-width: 0;
         }
-        .queue .topbar {
-          padding: 0 20px 0 25px;
-          gap: 6px;
-        }
         .tabs {
           display: flex;
           align-items: center;
           gap: 4px;
-          padding: 0 17px 14px;
+          padding: 0 17px;
           border-bottom: 1px solid var(--line);
         }
         .tab {
@@ -241,7 +237,7 @@
         .feed {
           flex: 1;
           overflow: auto;
-          padding: 0 12px 58px;
+          padding: 0 12px 18px;
           scrollbar-width: thin;
         }
         .group-title {
@@ -485,47 +481,6 @@
           color: var(--ink);
           margin: 8px 0;
         }
-        #switch {
-          display: flex;
-          gap: 5px;
-          align-items: center;
-          position: absolute;
-          bottom: 14px;
-          left: 50%;
-          transform: translateX(-50%);
-          background: #20293df5;
-          border: 1px solid #ffffff27;
-          color: white;
-          box-shadow: 0 3px 14px #13281b21;
-          border-radius: 24px;
-          z-index: 7;
-          padding: 3px;
-          font-size: 11.5px;
-          font-weight: 500;
-          white-space: nowrap;
-        }
-        #switch .iconbtn {
-          color: white;
-          width: 26px;
-          height: 25px;
-          border-radius: 50%;
-        }
-        #switch .iconbtn:hover {
-          background: #ffffff20;
-        }
-        #switch span {
-          min-width: 74px;
-          text-align: center;
-        }
-        .prototype {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-        }
-        .prototype button,
-        #switch {
-          pointer-events: auto;
-        }
         dialog {
           margin: auto;
           background: white;
@@ -588,7 +543,7 @@
           position: absolute;
           left: 50%;
           transform: translateX(-50%);
-          bottom: 62px;
+          bottom: 18px;
           z-index: 9;
           background: #20293d;
           color: white;
@@ -601,28 +556,48 @@
         #toast:empty {
           display: none;
         }
+        .focus {
+          flex: 1;
+        }
         .focus .detail {
-          max-width: 860px;
-          margin: 0 auto;
-          width: 100%;
           flex: 1;
         }
         .focus .read {
-          padding-top: 6vh;
+          padding-top: clamp(24px, 5vh, 60px);
         }
-        .focus .composer {
-          padding-bottom: 65px;
+        .focus .article,
+        .focus .entry {
+          max-width: 760px;
+        }
+        .tools.topbar,
+        .tabs {
+          height: 52px;
+          flex-shrink: 0;
+        }
+        .back-link {
+          color: var(--primary);
+          font-weight: 500;
+          display: inline-flex;
+          gap: 5px;
+          align-items: center;
+          font-size: 13px;
+          padding: 6px;
+          border-radius: 6px;
+        }
+        .lane .item.on {
+          border-color: color-mix(in oklab, var(--primary) 36%, var(--line));
+          background: color-mix(in oklab, var(--primary) 5%, var(--card));
         }
         .board {
           display: flex;
           gap: 14px;
           overflow: auto;
-          padding: 4px 22px 65px;
+          padding: 16px 20px 20px;
           flex: 1;
         }
         .lane {
           flex: 1;
-          min-width: 235px;
+          min-width: 212px;
           background: var(--secondary);
           padding: 0 10px 8px;
           border-radius: 14px;
@@ -684,14 +659,15 @@
             padding-top: 56px;
           }
         }
-        @media (max-height: 740px) {
+        @media (max-height: 830px) {
           .item {
             padding-block: 10px;
           }
           .caption {
             margin-top: 18px;
           }
-          .read {
+          .read,
+          .focus .read {
             padding-block: 22px;
           }
           .action {
@@ -711,13 +687,12 @@
           }
           .tabs {
             gap: 2px;
-            padding: 0 8px 12px;
+            padding: 0 8px;
           }
           .tab {
             padding: 6px 8px;
             font-size: 12px;
           }
-          .queue .topbar,
           .topbar {
             padding: 0 12px;
           }
@@ -745,7 +720,7 @@
             display: none;
           }
           .composer {
-            padding: 12px 16px 62px;
+            padding: 12px 16px 16px;
           }
           .caption {
             margin: 19px 0 8px;
@@ -847,6 +822,7 @@
           #main .wk-range {
             display: none;
           }
+          .back-link span,
           .tools .sep,
           .tools .crumb .pin {
             display: none;
@@ -866,20 +842,11 @@
         .log {
           border-radius: calc(var(--radius) + 4px);
         }
-        .composer {
-          padding-bottom: 57px;
-        }
         .source {
           background: var(--card);
         }
         .article {
           max-width: 740px;
-        }
-        #switch {
-          bottom: 11px;
-        }
-        #toast {
-          bottom: 55px;
         }
         .item b {
           font-weight: 550;
@@ -907,15 +874,11 @@
           .source {
             padding: 9px 10px;
           }
-          .queue .topbar {
-            padding: 0 10px;
-          }
+
           .read {
             padding-top: 15px;
           }
-          .composer {
-            padding-bottom: 51px;
-          }
+
           .step {
             font-size: 13px;
             padding-block: 5px;
@@ -928,12 +891,12 @@
     <div id="portal"></div>
     <div id="app">
       <main id="main"></main>
-      <div class="prototype"></div>
       <div role="status" id="toast"></div>
       <dialog id="modal"></dialog>
     </div>
     <script>
       const paths = {
+        expand: "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
         tasks: "M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3.5M2 12l1.5 1.5L6 10.5M3 19h1",
         calendar:
           "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1",
@@ -1184,8 +1147,10 @@
         project = "",
         agent = "",
         sheetDone = false
-      let variant = new URLSearchParams(location.search).get("variant") || "A"
-      if (!["A", "B", "C"].includes(variant)) variant = "A"
+      const layouts = ["Split", "Focus", "Board"]
+      const requested = new URLSearchParams(location.search).get("variant")
+      let layout = layouts[["A", "B", "C"].indexOf(requested)] ?? "Split"
+      let returnLayout = "Split"
       const closed = new Set(["Resolved"])
       const current = () => tasks.find((t) => t.id === selected)
       const subset = () =>
@@ -1210,7 +1175,7 @@
       function rowTask(t, board = false) {
         const ico = sourceIcon(t.sources[0]?.[0] || "user")
         const stamp = t.slot && t.group !== "Resolved" ? wk.fmtTime(t.slot.start) : t.age
-        return `<button class="item ${t.id === selected && !board ? "on" : ""}" onclick="openTask('${t.id}')">
+        return `<button class="item ${t.id === selected ? "on" : ""}" onclick="openTask('${t.id}')">
  ${board ? "" : ico}<span class="fill-space">${board ? `<span class="row" style="margin-bottom:14px">${ico}<small class="fill-space">${t.agent}</small><small>${stamp}</small></span>` : ""}
  <span class="row"><b class="fill-space ell">${esc(t.title)}</b>${board ? "" : `<small>${stamp}</small>`}</span>
  <span class="ell hint">${esc(t.answer || (t.started && "In progress") || (t.slot && slotText(t.slot)) || t.hint)}</span>
@@ -1229,22 +1194,33 @@
             .join("") || '<div class="empty">No tasks here.</div>'
         )
       }
-      function heading() {
-        return `<div class="topbar"><h1 class="ell fill-space">${project || agent || "Tasks"}</h1>${project || agent ? ib("close", "Clear filter", "go('Tasks')") : ""}${ib("search", "Find a task", "findTask()")}${ib("plus", "Add task", "newTask()")}</div>`
+      function tabs() {
+        return `<div class="tabs">${["All", "Suggested", "Scheduled"]
+          .map(
+            (v) =>
+              `<button class="tab ${tab === v ? "on" : ""}" aria-pressed="${tab === v}" onclick="pickTab('${v}')">${v}</button>`
+          )
+          .join("")}</div>`
       }
-      function detail(back = false) {
+      function detail() {
+        const focused = layout === "Focus"
+        const narrow = matchMedia("(max-width:675px)").matches
+        let back = ""
+        if (focused)
+          back = `<button class="back-link" aria-label="Back to ${returnLayout}" title="Back to ${returnLayout} (Esc)" onclick="leaveFocus()">${icon("left", 16)}<span>${returnLayout}</span></button><span class="sep"></span>`
+        else if (narrow) back = ib("left", "Back to tasks", "peek=false;render()")
         const t = current(),
           list = subset()
-        if (!t) return `<div class="empty"><h2>All caught up</h2>Nothing waiting in this view.</div>`
+        if (!t) return `<div class="empty">${back}<h2>All caught up</h2>Nothing waiting in this view.</div>`
         const done = t.group === "Resolved"
         const idx = list.indexOf(t)
         const symbol = agents[t.agent]?.[0] || "user"
         return `<article class="detail">
- <div class="topbar tools">${back ? ib("left", "Back to tasks", "peek=false;render()") : ""}
+ <div class="topbar tools">${back}
  <button class="crumb" onclick="filterBy('${t.project}','')">${pin(t.project)}<span class="ell">${t.project}</span></button>
  <span class="fill-space"></span><small>${idx + 1} of ${list.length}</small>
  ${ib("left", "Previous task", "stepTask(-1)")}${ib("right", "Next task", "stepTask(1)")}
- <span class="sep"></span>${!done ? ib("check", "Complete task", "completeTask()") : ""}${ib("more", "Task options", "moreTask()")}</div>
+ <span class="sep"></span>${!done ? ib("check", "Complete task", "completeTask()") : ""}${ib("more", "Task options", "moreTask()")}${focused ? "" : ib("expand", "Focus on task", "switchLayout('Focus')")}</div>
  <div class="read"><div class="article">
  <div class="agent"><span class="emblem">${icon(symbol, 16)}</span>${t.agent}<span class="dim">·</span><span class="dim">${t.age === "Yesterday" ? t.age : t.age === "Now" ? "Just now" : t.age.endsWith("m") || t.age.endsWith("h") ? t.age + " ago" : t.age}</span></div>
  <h1>${esc(t.title)}</h1><p class="summary">${esc(t.body)}</p>
@@ -1285,10 +1261,9 @@
           .join("")}</div></div>`
       }
       function taskView() {
-        if (variant === "B" || (variant === "C" && peek))
-          return `<div class="col focus" style="flex:1">${detail(variant === "C")}</div>`
-        if (variant === "C") return `${heading()}<div class="board">${sections(true)}</div>`
-        return `<div class="split ${peek ? "peek" : ""}"><section class="queue col">${heading()}<div class="tabs">${["All", "Suggested", "Scheduled"].map((v) => `<button class="tab ${tab === v ? "on" : ""}" onclick="pickTab('${v}')">${v}</button>`).join("")}<span class="fill-space"></span>${ib("filter", "Filter tasks", "filterTasks()")}</div><div class="feed">${sections()}</div></section>${detail(matchMedia("(max-width:675px)").matches)}</div>`
+        if (layout === "Focus") return `<div class="col focus">${detail()}</div>`
+        if (layout === "Board") return `${tabs()}<div class="board">${sections(true)}</div>`
+        return `<div class="split ${peek ? "peek" : ""}"><section class="queue col">${tabs()}<div class="feed">${sections()}</div></section>${detail()}</div>`
       }
       function render() {
         const top = $(".feed")?.scrollTop || 0
@@ -1302,27 +1277,29 @@
                 ? timesheetView()
                 : directory(page === "Projects")
         if ($(".feed")) $(".feed").scrollTop = top
-        $(".prototype").innerHTML =
-          page === "Tasks"
-            ? `<div id="switch">${ib("left", "Previous layout", "cycle(-1)")}<span>${{ A: "A · Split", B: "B · Focus", C: "C · Board" }[variant]}</span>${ib("right", "Next layout", "cycle(1)")}</div>`
-            : ""
       }
       function reveal() {
-        $(".feed .item.on")?.scrollIntoView({ block: "nearest" })
+        $(".feed .item.on, .board .item.on")?.scrollIntoView({ block: "nearest", inline: "nearest" })
       }
-      function cycle(delta) {
-        variant = "ABC"[("ABC".indexOf(variant) + delta + 3) % 3]
+      function switchLayout(next) {
+        if (next === layout) return
+        const scroll = $(".read")?.scrollTop
+        if (next === "Focus") returnLayout = layout
+        layout = next
         const url = new URL(location.href)
-        url.searchParams.set("variant", variant)
+        url.searchParams.set("variant", "ABC"[layouts.indexOf(next)])
         try {
           history.replaceState(null, "", url.href)
         } catch {}
         peek = false
-        tab = "All"
+        selected ??= subset()[0]?.id
         closed.delete(current()?.group)
-        selected = selected || subset()[0]?.id
         render()
+        if (scroll && $(".read")) $(".read").scrollTop = scroll
         reveal()
+      }
+      function leaveFocus() {
+        switchLayout(returnLayout)
       }
       function go(name) {
         if (name === "Search") return findTask()
@@ -1347,6 +1324,7 @@
         }
         page = "Tasks"
         selected = id
+        if (layout === "Board") return switchLayout("Focus")
         peek = true
         closed.delete(current().group)
         render()
@@ -1443,7 +1421,7 @@
       function settings() {
         modal(
           "Desktop prototype",
-          "<p>Wednesday, December 9 · 10:30 AM</p><p>All data is fictional. Actions stay in this window. Reload to restore the sample day.</p><p>Which layout makes the next decision easiest? Switch between Split, Focus and Board with ← and →. Use ⌘ K to find a task.</p>",
+          "<p>Wednesday, December 9 · 10:30 AM</p><p>All data is fictional. Actions stay in this window. Reload to restore the sample day.</p><p>Switch layouts with ← and →. Escape returns from Focus to your previous view. Use ⌘ K to find a task.</p>",
           "Reset day",
           () => location.reload()
         )
@@ -1674,7 +1652,9 @@
         )
       }
       document.addEventListener("keydown", (e) => {
-        if ($("#modal").open || e.target.closest("input,textarea,select,[contenteditable]")) return
+        if ($("#modal").open) return
+        if (e.key === "Escape" && page === "Tasks" && layout === "Focus") return leaveFocus()
+        if (e.target.closest("input,textarea,select,[contenteditable]")) return
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault()
           findTask()
@@ -1683,7 +1663,8 @@
         if (e.altKey || e.ctrlKey || e.metaKey || page !== "Tasks") return
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault()
-          cycle(e.key === "ArrowRight" ? 1 : -1)
+          const offset = e.key === "ArrowRight" ? 1 : -1
+          switchLayout(layouts[(layouts.indexOf(layout) + offset + layouts.length) % layouts.length])
         }
         if ((e.key === "ArrowDown" || e.key === "ArrowUp") && current()) {
           e.preventDefault()
@@ -2970,8 +2951,18 @@
     </script>
     <script>
       let reportView
-      const statusView = () => ({ page, project, important: tasks.filter((t) => t.group === "Important").length })
+      const statusView = () => ({
+        page,
+        project,
+        agent,
+        layout,
+        important: tasks.filter((t) => t.group === "Important").length
+      })
       window.prototypeDay = {
+        switchLayout,
+        findTask,
+        filterTasks,
+        newTask,
         go,
         filterBy,
         settings,
