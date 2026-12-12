@@ -1,0 +1,2990 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ras · Desktop prototype</title>
+    <style>
+      #portal,
+      [data-slot="sidebar-wrapper"] {
+        height: 100dvh;
+        min-height: 530px;
+      }
+      #portal button {
+        cursor: pointer;
+      }
+      #app {
+        --ink: var(--foreground);
+        --muted: var(--muted-foreground);
+
+        --line: var(--border);
+        --hover: var(--secondary);
+        --sel: color-mix(in oklab, var(--primary) 9%, white);
+        --list: clamp(335px, 30vw, 485px);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        font:
+          14px/1.45 "Sora Variable",
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--background);
+        isolation: isolate;
+      }
+      #main {
+        flex: 1;
+      }
+      #app dialog {
+        margin: auto;
+      }
+      @scope (#app) {
+        * {
+          box-sizing: border-box;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+          font: inherit;
+          color: inherit;
+        }
+        button {
+          border: 0;
+          background: transparent;
+          cursor: pointer;
+          padding: 0;
+          text-align: inherit;
+        }
+        button:disabled {
+          opacity: 0.42;
+          cursor: default;
+        }
+        button:not(:disabled):hover {
+          background-color: var(--secondary);
+        }
+        button:focus-visible,
+        a:focus-visible {
+          outline: 2px solid #65a28d;
+          outline-offset: -2px;
+        }
+        input,
+        textarea,
+        select {
+          outline: none;
+          min-width: 0;
+        }
+        svg {
+          display: block;
+          flex: none;
+        }
+        h1,
+        h2,
+        h3,
+        p {
+          margin: 0;
+        }
+        h1,
+        h2,
+        h3,
+        strong,
+        b {
+          font-weight: 600;
+        }
+        h1 {
+          font-size: 21px;
+          letter-spacing: -0.65px;
+        }
+        h2 {
+          font-size: 18px;
+          letter-spacing: -0.4px;
+        }
+        h3 {
+          font-size: 14px;
+        }
+        small,
+        .small {
+          font-size: 12px;
+        }
+        .dim,
+        small {
+          color: var(--muted);
+        }
+        .row,
+        .topbar,
+        .btn,
+        .iconbtn,
+        .nav,
+        .tag,
+        .action,
+        .group-title,
+        .mark,
+        .agent,
+        .tab,
+        .sbtn,
+        .source,
+        .crumb,
+        .item,
+        .foot,
+        .entry {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+        }
+        .fill-space {
+          flex: 1;
+          min-width: 0;
+        }
+        .ell {
+          display: block;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          min-width: 0;
+        }
+        .iconbtn {
+          width: 32px;
+          height: 32px;
+          flex: none;
+          justify-content: center;
+          border-radius: 8px;
+          color: var(--muted);
+        }
+        .btn {
+          justify-content: center;
+          border: 1px solid var(--line);
+          background: white;
+          min-height: 36px;
+          border-radius: 9px;
+          padding: 8px 13px;
+          font-size: 13px;
+          font-weight: 550;
+          box-shadow: 0 1px 2px #15274708;
+          white-space: nowrap;
+        }
+        .btn.primary,
+        .send {
+          border-color: transparent;
+          background: var(--primary);
+          color: white;
+        }
+        .btn.primary:not(:disabled):hover,
+        .send:not(:disabled):hover {
+          background: color-mix(in oklab, var(--primary) 88%, white);
+        }
+
+        #main,
+        .col,
+        .sidebar,
+        .detail {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          min-height: 0;
+        }
+        #main {
+          position: relative;
+          overflow: hidden;
+        }
+        .pin {
+          display: block;
+          width: 11px;
+          height: 11px;
+          border: 2px solid var(--c);
+          border-radius: 4px;
+          flex: none;
+          margin: 0 3px;
+        }
+        .topbar {
+          height: 66px;
+          flex: none;
+          gap: 12px;
+          padding: 0 24px;
+        }
+        .split {
+          flex: 1;
+          display: grid;
+          grid-template-columns: var(--list) minmax(0, 1fr);
+          min-height: 0;
+        }
+        .queue {
+          border-right: 1px solid var(--line);
+          min-height: 0;
+          min-width: 0;
+        }
+        .queue .topbar {
+          padding: 0 20px 0 25px;
+          gap: 6px;
+        }
+        .tabs {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          padding: 0 17px 14px;
+          border-bottom: 1px solid var(--line);
+        }
+        .tab {
+          padding: 6px 12px;
+          color: var(--muted);
+          font-size: 13px;
+          font-weight: 500;
+          border-radius: 8px;
+        }
+        .tab.on {
+          background: var(--secondary);
+          color: var(--ink);
+          font-weight: 600;
+        }
+        .feed {
+          flex: 1;
+          overflow: auto;
+          padding: 0 12px 58px;
+          scrollbar-width: thin;
+        }
+        .group-title {
+          gap: 7px;
+          padding: 20px 11px 9px;
+          font-size: 13px;
+          font-weight: 600;
+          width: 100%;
+        }
+        .group-title small {
+          font-weight: 450;
+        }
+        .group-title > svg:last-child {
+          color: #87918b;
+        }
+        button.group-title:hover {
+          background: none;
+          color: var(--primary);
+        }
+        .item {
+          gap: 12px;
+          width: 100%;
+          border-radius: 11px;
+          align-items: flex-start;
+          padding: 14px 12px;
+          position: relative;
+        }
+        .item.on,
+        .item.on:hover {
+          background: var(--sel);
+        }
+        .item .sourceicon {
+          margin-top: 2px;
+        }
+        .item b {
+          font-size: 14px;
+          letter-spacing: -0.16px;
+          font-weight: 550;
+        }
+        .item small {
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .item .hint {
+          font-size: 13px;
+          line-height: 1.55;
+          margin-top: 3px;
+          color: var(--muted);
+        }
+        .item.on .hint {
+          color: var(--muted);
+        }
+        .item.on b {
+          color: var(--primary);
+        }
+        .detail {
+          overflow: hidden;
+        }
+        .tools {
+          border-bottom: 1px solid var(--line);
+          gap: 4px;
+        }
+        .crumb {
+          min-width: 0;
+          font-size: 13px;
+          gap: 6px;
+          color: var(--muted);
+        }
+        .sep {
+          width: 1px;
+          height: 18px;
+          background: var(--line);
+          margin: 0 7px;
+        }
+        .read {
+          flex: 1;
+          min-height: 0;
+          overflow: auto;
+          padding: clamp(24px, 4vh, 58px) clamp(22px, 3.8vw, 82px) 25px;
+        }
+        .article {
+          max-width: 720px;
+          margin: auto;
+        }
+        .agent {
+          gap: 8px;
+          color: var(--muted);
+          font-size: 13px;
+          font-weight: 500;
+        }
+        .emblem {
+          width: 26px;
+          height: 26px;
+          border-radius: 50%;
+          background: var(--sel);
+          color: var(--primary);
+          display: inline-grid;
+          place-items: center;
+          flex: none;
+        }
+        .article h1 {
+          font-size: clamp(23px, 2vw, 32px);
+          line-height: 1.2;
+          font-weight: 600;
+          letter-spacing: -0.037em;
+          margin: 19px 0 12px;
+          text-wrap: pretty;
+          overflow-wrap: anywhere;
+        }
+        .summary {
+          font-size: 15px;
+          line-height: 1.58;
+          color: var(--muted);
+          max-width: 64ch;
+          white-space: pre-line;
+          overflow-wrap: anywhere;
+        }
+        .caption {
+          margin: 27px 0 11px;
+          font-size: 13px;
+          font-weight: 600;
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .sources {
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          overflow: hidden;
+          box-shadow: 0 1px 2px #001c1104;
+        }
+        .source {
+          width: 100%;
+          gap: 11px;
+          font-size: 13px;
+          padding: 12px 14px;
+          font-weight: 500;
+        }
+        .source + .source {
+          border-top: 1px solid var(--line);
+        }
+        .source small {
+          font-weight: 400;
+        }
+        .source svg:last-child {
+          color: #8a928b;
+        }
+        .step {
+          position: relative;
+          display: flex;
+          gap: 12px;
+          align-items: flex-start;
+          padding: 7px 0;
+          line-height: 20px;
+        }
+        .step:not(:last-child):before {
+          content: "";
+          position: absolute;
+          top: 26px;
+          bottom: -6px;
+          left: 8px;
+          border-left: 1px solid #d9e3da;
+        }
+        .step i {
+          display: grid;
+          place-items: center;
+          width: 17px;
+          height: 17px;
+          margin-top: 1px;
+          border-radius: 50%;
+          border: 1.5px dashed #98a49b;
+          flex: none;
+        }
+        .step.done {
+          color: var(--muted);
+        }
+        .step.done i {
+          background: #dbeee2;
+          color: #246548;
+          border: none;
+        }
+        .action {
+          margin: 24px 0 6px;
+          flex-wrap: wrap;
+        }
+        .action button {
+          font-size: 14px;
+          height: 40px;
+          padding: 0 16px;
+        }
+        .action .primary {
+          gap: 14px;
+        }
+        .composer {
+          padding: 12px clamp(22px, 3.8vw, 82px) 28px;
+        }
+        .entry {
+          max-width: 720px;
+          margin: auto;
+          border: 1px solid #dce1db;
+          border-radius: 14px;
+          background: white;
+          padding: 10px 11px 10px 16px;
+          box-shadow: 0 2px 6px #12312307;
+        }
+        .entry:focus-within {
+          border-color: #7ba08e;
+        }
+        .entry input {
+          border: none;
+          flex: 1;
+          background: none;
+        }
+        .entry input::placeholder {
+          color: #8a928b;
+        }
+        .send {
+          width: 32px;
+          height: 32px;
+          justify-content: center;
+        }
+        .send:disabled {
+          background: #e9ede9;
+          color: #7c897f;
+          opacity: 1;
+        }
+        .log {
+          background: var(--hover);
+          padding: 14px 16px;
+          border-radius: 10px;
+          margin-top: 20px;
+          overflow-wrap: anywhere;
+          white-space: pre-line;
+        }
+        .empty {
+          text-align: center;
+          padding: 56px 18px;
+          color: var(--muted);
+        }
+        .empty h2 {
+          color: var(--ink);
+          margin: 8px 0;
+        }
+        #switch {
+          display: flex;
+          gap: 5px;
+          align-items: center;
+          position: absolute;
+          bottom: 14px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #20293df5;
+          border: 1px solid #ffffff27;
+          color: white;
+          box-shadow: 0 3px 14px #13281b21;
+          border-radius: 24px;
+          z-index: 7;
+          padding: 3px;
+          font-size: 11.5px;
+          font-weight: 500;
+          white-space: nowrap;
+        }
+        #switch .iconbtn {
+          color: white;
+          width: 26px;
+          height: 25px;
+          border-radius: 50%;
+        }
+        #switch .iconbtn:hover {
+          background: #ffffff20;
+        }
+        #switch span {
+          min-width: 74px;
+          text-align: center;
+        }
+        .prototype {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+        }
+        .prototype button,
+        #switch {
+          pointer-events: auto;
+        }
+        dialog {
+          margin: auto;
+          background: white;
+          color: var(--ink);
+          border: 1px solid var(--line);
+          border-radius: 18px;
+          padding: 0;
+          width: min(470px, 94%);
+          box-shadow: 0 16px 75px #15251c24;
+          max-height: 88%;
+          overflow: auto;
+        }
+        dialog::backdrop {
+          background: #162e232f;
+          backdrop-filter: blur(2px);
+        }
+        .modal {
+          padding: 22px;
+          display: grid;
+          gap: 15px;
+        }
+        .modal label {
+          display: grid;
+          gap: 6px;
+          font-size: 13px;
+          font-weight: 500;
+        }
+        .modal input,
+        .modal textarea,
+        .modal select {
+          width: 100%;
+          background: #fff;
+          font-size: 14px;
+          line-height: 1.5;
+          font-weight: 400;
+          padding: 9px 11px;
+          border: 1px solid #d6ddd6;
+          border-radius: 9px;
+        }
+        .modal input:focus,
+        .modal textarea:focus,
+        .modal select:focus {
+          border-color: var(--primary);
+        }
+        .modal p,
+        .modal li {
+          line-height: 1.6;
+          overflow-wrap: anywhere;
+        }
+        .modal .actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 9px;
+        }
+        .find {
+          max-height: 370px;
+          overflow: auto;
+        }
+        #toast {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          bottom: 62px;
+          z-index: 9;
+          background: #20293d;
+          color: white;
+          font-size: 13px;
+          padding: 10px 17px;
+          border-radius: 11px;
+          box-shadow: 0 4px 12px #20322118;
+          pointer-events: none;
+        }
+        #toast:empty {
+          display: none;
+        }
+        .focus .detail {
+          max-width: 860px;
+          margin: 0 auto;
+          width: 100%;
+          flex: 1;
+        }
+        .focus .read {
+          padding-top: 6vh;
+        }
+        .focus .composer {
+          padding-bottom: 65px;
+        }
+        .board {
+          display: flex;
+          gap: 14px;
+          overflow: auto;
+          padding: 4px 22px 65px;
+          flex: 1;
+        }
+        .lane {
+          flex: 1;
+          min-width: 235px;
+          background: var(--secondary);
+          padding: 0 10px 8px;
+          border-radius: 14px;
+          overflow: auto;
+        }
+        .lane .item {
+          display: block;
+          background: white;
+          box-shadow: 0 1px 3px #15251a0d;
+          border: 1px solid var(--line);
+          margin: 0 0 10px;
+          padding: 14px;
+        }
+        .lane b,
+        .lane .hint {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        .lane .item:hover {
+          border-color: #adc9b8;
+        }
+        .directory {
+          overflow: auto;
+          padding: 16px 28px 40px;
+          flex: 1;
+        }
+        .directory .article {
+          max-width: 880px;
+        }
+        .directory section {
+          border-top: 1px solid var(--line);
+          margin: 22px 0;
+        }
+        .directory h2 {
+          margin: 16px 0 5px;
+        }
+        .directory .item {
+          margin-top: 4px;
+        }
+        @media (min-width: 1600px) {
+          .item {
+            padding: 17px 14px;
+          }
+          .item b,
+          .summary {
+            font-size: 16px;
+          }
+          .item .hint,
+          .source,
+          .step {
+            font-size: 15px;
+          }
+          .group-title,
+          .agent,
+          .caption {
+            font-size: 14px;
+          }
+          .read {
+            padding-top: 56px;
+          }
+        }
+        @media (max-height: 740px) {
+          .item {
+            padding-block: 10px;
+          }
+          .caption {
+            margin-top: 18px;
+          }
+          .read {
+            padding-block: 22px;
+          }
+          .action {
+            margin-top: 15px;
+          }
+          .composer {
+            padding-bottom: 14px;
+          }
+          .article h1 {
+            margin-top: 13px;
+          }
+        }
+
+        @media (max-width: 910px) {
+          :scope {
+            --list: 37vw;
+          }
+          .tabs {
+            gap: 2px;
+            padding: 0 8px 12px;
+          }
+          .tab {
+            padding: 6px 8px;
+            font-size: 12px;
+          }
+          .queue .topbar,
+          .topbar {
+            padding: 0 12px;
+          }
+          .feed {
+            padding-inline: 6px;
+          }
+          .item {
+            padding: 12px 9px;
+            gap: 8px;
+          }
+          .item .hint {
+            font-size: 12px;
+          }
+          .item b {
+            font-size: 13px;
+          }
+          .item small {
+            font-size: 11px;
+          }
+          .read {
+            padding: 22px 18px;
+          }
+          .source small,
+          .crumb .optional {
+            display: none;
+          }
+          .composer {
+            padding: 12px 16px 62px;
+          }
+          .caption {
+            margin: 19px 0 8px;
+          }
+          .summary {
+            font-size: 14px;
+          }
+          .action .btn {
+            font-size: 13px;
+            padding: 0 11px;
+          }
+          .tools {
+            gap: 1px;
+          }
+          .agent {
+            font-size: 12px;
+          }
+          .action {
+            margin-top: 15px;
+          }
+          .article h1 {
+            margin-top: 12px;
+          }
+        }
+        @media (max-width: 675px) {
+          .split {
+            display: flex;
+          }
+          .split .queue {
+            flex: 1;
+            border: 0;
+          }
+          .split.peek .queue,
+          .split:not(.peek) .detail {
+            display: none;
+          }
+          .split .detail {
+            flex: 1;
+          }
+          .tabs {
+            padding-inline: 14px;
+          }
+          .feed {
+            padding-inline: 10px;
+          }
+          .topbar {
+            height: 58px;
+          }
+          .read {
+            padding: 18px;
+          }
+          .board {
+            scroll-snap-type: x mandatory;
+          }
+          .lane {
+            min-width: 90%;
+            scroll-snap-align: start;
+          }
+          .directory {
+            padding: 8px 14px 45px;
+          }
+          .directory .row {
+            flex-wrap: wrap;
+          }
+          #main .ts-body {
+            overflow: auto;
+            display: block;
+          }
+          #main .ts-side {
+            width: 100%;
+            border: 0;
+          }
+          #main .ts-main {
+            padding: 12px;
+          }
+          #main .ts-time {
+            width: 66px;
+            font-size: 11px;
+          }
+          #main .ts-row {
+            gap: 6px;
+            padding: 8px 4px;
+          }
+          #main .ts-tabs button {
+            font-size: 11px;
+            padding: 4px 6px;
+          }
+          #main .ts-title {
+            display: none;
+          }
+          #main .ts-confirm {
+            padding: 5px;
+            font-size: 12px;
+          }
+          #main .wk-head,
+          #main .wk-body {
+            min-width: 645px;
+          }
+          #main .wk-range {
+            display: none;
+          }
+          .tools .sep,
+          .tools .crumb .pin {
+            display: none;
+          }
+          .tools .iconbtn {
+            width: 28px;
+          }
+          .article h1 {
+            font-size: 22px;
+          }
+        }
+
+        .btn,
+        .tab,
+        .iconbtn,
+        .item,
+        .log {
+          border-radius: calc(var(--radius) + 4px);
+        }
+        .composer {
+          padding-bottom: 57px;
+        }
+        .source {
+          background: var(--card);
+        }
+        .article {
+          max-width: 740px;
+        }
+        #switch {
+          bottom: 11px;
+        }
+        #toast {
+          bottom: 55px;
+        }
+        .item b {
+          font-weight: 550;
+        }
+        .modal button {
+          cursor: pointer;
+        }
+        .modal .actions {
+          margin-top: 4px;
+        }
+        .sources,
+        .entry {
+          border-radius: calc(var(--radius) + 4px);
+        }
+        @media (max-width: 770px) {
+          .topbar {
+            height: 53px;
+          }
+          .agent {
+            font-size: 11px;
+          }
+          .article h1 {
+            font-size: 22px;
+          }
+          .source {
+            padding: 9px 10px;
+          }
+          .queue .topbar {
+            padding: 0 10px;
+          }
+          .read {
+            padding-top: 15px;
+          }
+          .composer {
+            padding-bottom: 51px;
+          }
+          .step {
+            font-size: 13px;
+            padding-block: 5px;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="portal"></div>
+    <div id="app">
+      <main id="main"></main>
+      <div class="prototype"></div>
+      <div role="status" id="toast"></div>
+      <dialog id="modal"></dialog>
+    </div>
+    <script>
+      const paths = {
+        tasks: "M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3.5M2 12l1.5 1.5L6 10.5M3 19h1",
+        calendar:
+          "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1",
+        clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+        projects: "M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z",
+        agents: "M8 7h8a5 5 0 0 1 5 5v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-4a5 5 0 0 1 5-5ZM12 3v4M9 12v3m6-3v3",
+        search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
+        plus: "M12 5v14M5 12h14",
+        left: "M15 5l-7 7 7 7",
+        right: "M9 5l7 7-7 7",
+        down: "M5 9l7 7 7-7",
+        check: "M4 12l5 5L20 6",
+        close: "M6 6l12 12M6 18 18 6",
+        arrow: "M4 12h16M14 6l6 6-6 6",
+        send: "M12 20V4m-7 7 7-7 7 7",
+        more: "M5 12h.2M12 12h.2M19 12h.2",
+        pencil: "M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4",
+        file: "M14 3H5v18h14V8zM14 3v6h5M9 13h6m-6 4h4",
+        code: "M7 6l-6 6 6 6M17 6l6 6-6 6M14 4l-4 16",
+        star: "M10 3Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 3ZM19 2v6m-3-3h6",
+        flag: "M5 21V4Q9 2 13 4T21 4V14Q17 16 13 14T5 14",
+        external: "M6 18 18 6M7 6h11v11",
+        reply: "M9 5l-6 6 6 6M3 11h10q8 0 8 8",
+        filter: "M3 6h4m4 0h10M3 17h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+        bolt: "M14 2 4 14h7l-1 8 10-13h-7z",
+        user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7",
+        chat: "M21 11a9 8 0 0 1-9 8q-2 0-4-.7L3 20l1.5-4A9 8 0 1 1 21 11Z",
+        inbox: "M2 13 6 4h12l4 9v7H2ZM2 13h6l2 3h4l2-3h6"
+      }
+      function icon(name, size = 18) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === "more" ? 3.3 : 1.75}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.star}"/></svg>`
+      }
+      function sourceIcon(type) {
+        const symbols = {
+          mail: `<path fill="#4285f4" d="M1 7v12a2 2 0 0 0 2 2h3V10Z"/><path fill="#34a853" d="M23 7v12a2 2 0 0 1-2 2h-3V10Z"/><path fill="#ea4335" d="m6 5 6 4.5L18 5l1 5-7 5.2L5 10Z"/><path fill="#c5221f" d="M1 7.5V6a2.5 2.5 0 0 1 4-1.8l1 .8v6.2Z"/><path fill="#fbbc04" d="M23 7.5V6a2.5 2.5 0 0 0-4-1.8l-1 .8v6.2Z"/>`,
+          calendar: `<rect x="2" y="3" width="20" height="19" rx="4" fill="#4981df"/><path fill="#fff" d="M5 8h14v11H5z"/><path d="M19 8v11h3V8" fill="#efa922"/><path d="M5 19h14v3H5" fill="#269869"/><path d="M19 19h3l-3 3" fill="#db5646"/><path d="M9 11v5m3-5h3l-2 5" stroke="#487ed9" fill="none" stroke-width="1.4"/>`,
+          file: `<path fill="#5887df" d="M4 4q0-2 2-2h9l5 5v13q0 2-2 2H6q-2 0-2-2z"/><path fill="#b9cffb" d="M15 2v6h5"/><path stroke="white" stroke-width="1.4" d="M8 11h8m-8 3h8m-8 3h5"/>`
+        }
+        const col =
+          { clock: "#b4722b", code: "#7859b8", chat: "#218985", star: "#58805a", user: "#697884" }[type] || "#397e61"
+        return `<span class="sourceicon" style="color:${col}">${symbols[type] ? `<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">${symbols[type]}</svg>` : icon(type, 19)}</span>`
+      }
+      const $ = (q) => document.querySelector(q)
+      const esc = (x) => String(x ?? "").replace(/[<>"'&]/g, (c) => `&#${c.charCodeAt(0)};`)
+      const ib = (name, label, fn) =>
+        `<button class="iconbtn" aria-label="${label}" title="${label}" onclick="${fn}">${icon(name)}</button>`
+      const projects = { Atlas: "#82a68c", Studio: "#9984c4", Personal: "#d6a05a" }
+      const agents = {
+        Assistant: ["star", "Prepares briefs, drafts replies and follows up on requests."],
+        Timekeeper: ["clock", "Reconstructs your day from meetings and work sessions."],
+        Planner: ["calendar", "Finds space for upcoming work across calendars."],
+        Developer: ["code", "Checks changes and brings open questions back to you."]
+      }
+      const pin = (p) => `<i class="pin" style="--c:${projects[p]}"></i>`
+      const groups = ["Important", "Suggested", "Scheduled", "Resolved"]
+      const task = (id, title, project, agent, group, age, hint, body, sources, steps, cta, content, slot = null) => ({
+        id,
+        title,
+        project,
+        agent,
+        group,
+        age,
+        hint,
+        body,
+        sources,
+        steps,
+        cta,
+        content,
+        slot,
+        logged: 0
+      })
+      const tasks = [
+        task(
+          "review",
+          "Prepare for the Atlas review",
+          "Atlas",
+          "Assistant",
+          "Important",
+          "12m",
+          "Brief ready for the 2 PM meeting",
+          "Your roadmap check-in is at 2 PM today. I pulled together the latest feedback and drafted a brief with two decisions for the team.",
+          [
+            [
+              "mail",
+              "Feedback on the new onboarding flow",
+              "Mail · 9:42 AM",
+              "The team wants a shorter sign-up flow. Can we move team invites to the end and agree on a date for the pilot?"
+            ],
+            [
+              "file",
+              "Atlas roadmap · December",
+              "Document · Yesterday",
+              "Pilot goal: let a new team reach its first workspace in under five minutes. The team has reserved December 15–18 for testing."
+            ],
+            [
+              "calendar",
+              "Roadmap check-in",
+              "Today · 2 PM",
+              "2:00–3:00 PM · Video call. Review the onboarding changes and agree on the pilot window."
+            ]
+          ],
+          ["Collect feedback and meeting notes", "Draft the review brief", "Review the two open decisions"],
+          "Review brief",
+          "Keep the workspace setup short. Invite teammates after the first project is created.\n\n1. Move team invites to the final step?\nThis removes a blocker for people trying the product alone.\n\n2. Start the pilot on December 15?\nThe next three days are available for fixes."
+        ),
+        task(
+          "sheet",
+          "Check yesterday’s timesheet",
+          "Studio",
+          "Timekeeper",
+          "Important",
+          "28m",
+          "45 minutes need your input",
+          "I found 7h 15m of work on Tuesday. An agent ran during a 45-minute gap. What were you working on between 1:15 and 2 PM?",
+          [
+            [
+              "clock",
+              "Tuesday’s activity",
+              "7h 15m",
+              "Includes meetings, work sessions and project notes. Time spent waiting for an agent has been left out."
+            ],
+            [
+              "code",
+              "Settings migration",
+              "13:15–14:00",
+              "An agent started at 13:15. Your next message was at 14:00. No activity was recorded in between."
+            ]
+          ],
+          ["Match activity to projects", "Check the unassigned time"],
+          "Review timesheet",
+          ""
+        ),
+        task(
+          "reply",
+          "Reply about the launch date",
+          "Studio",
+          "Assistant",
+          "Important",
+          "1h",
+          "A draft is ready for your approval",
+          "The print team needs a final date before noon. I checked the calendar and drafted a reply for Friday.",
+          [
+            [
+              "mail",
+              "Final proof deadline",
+              "Mail · 9:15 AM",
+              "Can you confirm when you will have the final proof ready? We need to reserve the press."
+            ]
+          ],
+          ["Check the production schedule", "Approve the reply"],
+          "Review draft",
+          "Friday, December 11 works for us. I’ll share the final proof by 10 AM so you can reserve the afternoon for printing."
+        ),
+        task(
+          "audit",
+          "Check the onboarding changes",
+          "Atlas",
+          "Developer",
+          "Suggested",
+          "2h",
+          "Two small fixes before the pilot",
+          "I checked the new screens against the feedback. Two changes would make the first visit easier.",
+          [
+            [
+              "code",
+              "Onboarding walkthrough",
+              "Session · 8:30 AM",
+              "Keyboard focus goes straight to the invite field. The skip link is below the fold."
+            ]
+          ],
+          ["Review the walkthrough", "Confirm the changes"],
+          "View changes",
+          "Move focus to the workspace name. Keep the skip link visible next to the invite button."
+        ),
+        task(
+          "notes",
+          "Turn notes into a project update",
+          "Studio",
+          "Assistant",
+          "Suggested",
+          "3h",
+          "Three threads cover the same milestone",
+          "I combined the design notes and two follow-up conversations into a short update.",
+          [["file", "Weekly notes", "Tuesday", "The layouts are ready. The last proof needs a final date."]],
+          ["Read the notes", "Review the update"],
+          "Review update",
+          "The design is ready. This week we are checking the final proof and confirming the press slot."
+        ),
+        task(
+          "train",
+          "Plan the weekend trip",
+          "Personal",
+          "Planner",
+          "Suggested",
+          "5h",
+          "Two train options for Saturday",
+          "I found two direct trains that arrive before lunch. Pick a departure and I’ll keep it in your plans.",
+          [["mail", "Weekend plans", "Yesterday", "Let’s meet at the station around noon on Saturday."]],
+          ["Compare departure times", "Choose a train"],
+          "Compare trains",
+          "The 8:10 train arrives at 10:45. The 9:05 arrives at 11:40. Both are direct."
+        ),
+        ...[
+          ["prep", "Sketch the pilot flow", "Atlas", 2, 11],
+          ["layout", "Finish the print layout", "Studio", 3, 13],
+          ["budget", "Review monthly expenses", "Personal", 4, 10]
+        ].map(([id, title, p, day, start]) =>
+          task(
+            id,
+            title,
+            p,
+            "Planner",
+            "Scheduled",
+            ["", "", "Today", "Thu", "Fri"][day],
+            "One hour reserved",
+            "You have an hour set aside. Start when you’re ready or move the block to another time.",
+            [
+              ["calendar", "Focus block", "1 hour", "Reserved for focused work. You can move this block from the task."]
+            ],
+            ["Reserve time", "Finish the work"],
+            "Start task",
+            "",
+            { day, start, duration: 60 }
+          )
+        ),
+        {
+          ...task(
+            "confirm",
+            "Confirm the feedback session",
+            "Atlas",
+            "Planner",
+            "Resolved",
+            "Yesterday",
+            "Meeting confirmed",
+            "The team will meet on Thursday at 10 AM.",
+            [["calendar", "Feedback session", "Thu · 10 AM", "Thursday, December 10, 10–11 AM."]],
+            ["Confirm the time"],
+            "",
+            ""
+          ),
+          answer: "Confirmed for Thursday"
+        }
+      ]
+      let page = "Tasks",
+        selected = "review",
+        tab = "All",
+        peek = false,
+        project = "",
+        agent = "",
+        sheetDone = false
+      let variant = new URLSearchParams(location.search).get("variant") || "A"
+      if (!["A", "B", "C"].includes(variant)) variant = "A"
+      const closed = new Set(["Resolved"])
+      const current = () => tasks.find((t) => t.id === selected)
+      const subset = () =>
+        groups.flatMap((g) =>
+          tasks.filter(
+            (t) =>
+              t.group === g &&
+              (tab === "All" || tab === g) &&
+              (!project || t.project === project) &&
+              (!agent || t.agent === agent)
+          )
+        )
+      const groupIcons = ["flag", "star", "calendar", "check"]
+      const options = (list, active) =>
+        list
+          .map(
+            ([value, name]) => `<option value="${value}" ${active === value ? "selected" : ""}>${esc(name)}</option>`
+          )
+          .join("")
+      const slotText = (s) =>
+        wk.fmtDate(s.day, { weekday: "short", day: "numeric", month: "short" }) + " · " + wk.span(s)
+      function rowTask(t, board = false) {
+        const ico = sourceIcon(t.sources[0]?.[0] || "user")
+        const stamp = t.slot && t.group !== "Resolved" ? wk.fmtTime(t.slot.start) : t.age
+        return `<button class="item ${t.id === selected && !board ? "on" : ""}" onclick="openTask('${t.id}')">
+ ${board ? "" : ico}<span class="fill-space">${board ? `<span class="row" style="margin-bottom:14px">${ico}<small class="fill-space">${t.agent}</small><small>${stamp}</small></span>` : ""}
+ <span class="row"><b class="fill-space ell">${esc(t.title)}</b>${board ? "" : `<small>${stamp}</small>`}</span>
+ <span class="ell hint">${esc(t.answer || (t.started && "In progress") || (t.slot && slotText(t.slot)) || t.hint)}</span>
+ ${board ? `<span class="row small dim" style="margin-top:19px">${pin(t.project)}${t.project}</span>` : ""}</span></button>`
+      }
+      function sections(board = false) {
+        const list = subset()
+        return (
+          groups
+            .map((g, i) => {
+              const items = list.filter((t) => t.group === g)
+              if (!items.length) return ""
+              const hide = closed.has(g) && !board
+              return `<section class="${board ? "lane" : ""}"><${board ? "div" : "button"} class="group-title" ${board ? "" : `aria-expanded="${!hide}" onclick="toggleGroup('${g}')"`}><span style="color:${["#cb7951", "#9674b7", "#5c85a7", "#458769"][i]}">${icon(groupIcons[i], 16)}</span>${g} <small>${items.length}</small>${board ? "" : icon(hide ? "right" : "down", 13)}</${board ? "div" : "button"}>${hide ? "" : items.map((t) => rowTask(t, board)).join("")}</section>`
+            })
+            .join("") || '<div class="empty">No tasks here.</div>'
+        )
+      }
+      function heading() {
+        return `<div class="topbar"><h1 class="ell fill-space">${project || agent || "Tasks"}</h1>${project || agent ? ib("close", "Clear filter", "go('Tasks')") : ""}${ib("search", "Find a task", "findTask()")}${ib("plus", "Add task", "newTask()")}</div>`
+      }
+      function detail(back = false) {
+        const t = current(),
+          list = subset()
+        if (!t) return `<div class="empty"><h2>All caught up</h2>Nothing waiting in this view.</div>`
+        const done = t.group === "Resolved"
+        const idx = list.indexOf(t)
+        const symbol = agents[t.agent]?.[0] || "user"
+        return `<article class="detail">
+ <div class="topbar tools">${back ? ib("left", "Back to tasks", "peek=false;render()") : ""}
+ <button class="crumb" onclick="filterBy('${t.project}','')">${pin(t.project)}<span class="ell">${t.project}</span></button>
+ <span class="fill-space"></span><small>${idx + 1} of ${list.length}</small>
+ ${ib("left", "Previous task", "stepTask(-1)")}${ib("right", "Next task", "stepTask(1)")}
+ <span class="sep"></span>${!done ? ib("check", "Complete task", "completeTask()") : ""}${ib("more", "Task options", "moreTask()")}</div>
+ <div class="read"><div class="article">
+ <div class="agent"><span class="emblem">${icon(symbol, 16)}</span>${t.agent}<span class="dim">·</span><span class="dim">${t.age === "Yesterday" ? t.age : t.age === "Now" ? "Just now" : t.age.endsWith("m") || t.age.endsWith("h") ? t.age + " ago" : t.age}</span></div>
+ <h1>${esc(t.title)}</h1><p class="summary">${esc(t.body)}</p>
+ ${t.slot ? `<button style="margin-top:12px;color:var(--primary)" class="btn" onclick="seeSlot()">${icon("calendar", 16)}${slotText(t.slot)}</button>` : ""}
+ ${t.sources.length ? `<div class="caption">Sources <small>${t.sources.length}</small></div><div class="sources">${t.sources.map(([type, name, when], i) => `<button class="source" onclick="evidence(${i})">${sourceIcon(type)}<span class="fill-space ell">${esc(name)}</span><small>${esc(when)}</small>${icon("right", 14)}</button>`).join("")}</div>` : ""}
+ ${
+   done
+     ? `<div class="log"><strong>Resolved</strong><br>${esc(t.answer)}${t.logged ? " · " + tsFmt(t.logged) + " logged" : ""}</div>`
+     : `
+ <div class="caption">Next steps</div>
+ <div>${t.steps.map((s, i) => `<div class="step ${i < t.steps.length - 1 ? "done" : ""}"><i>${i < t.steps.length - 1 ? icon("check", 12) : ""}</i>${esc(s)}</div>`).join("")}</div>
+ <div class="action"><button class="btn primary" onclick="takeAction()">${t.started ? "Finish task" : t.cta}${icon("arrow", 16)}</button><button class="btn" onclick="schedule()">${icon("calendar", 16)}${t.slot ? "Reschedule" : "Schedule"}</button></div>`
+ }
+ </div></div>
+ ${done ? "" : `<div class="composer"><form class="entry" onsubmit="event.preventDefault();answerText(this)"><input name="message" aria-label="Reply" value="${esc(t.draft)}" oninput="current().draft=this.value;this.form.querySelector('button').disabled=!this.value.trim()" placeholder="${t.agent === "You" || t.id === "sheet" ? "Add a note…" : "Reply to " + t.agent + "…"}" autocomplete="off"><button class="iconbtn send" aria-label="Send reply" ${t.draft?.trim() ? "" : "disabled"}>${icon("send")}</button></form></div>`}
+ </article>`
+      }
+      function directory(isProject) {
+        const type = isProject ? "project" : "agent"
+        return `<div class="topbar"><h1 class="fill-space">${page}</h1>${ib("search", "Find a task", "findTask()")}</div><div class="directory"><div class="article">${Object.keys(
+          isProject ? projects : agents
+        )
+          .map((k) => {
+            const all = tasks.filter((t) => t[type] === k),
+              pending = all.filter((t) => t.group !== "Resolved")
+            const detailLine = isProject
+              ? `${all.length - pending.length} of ${all.length} tasks resolved · ${pending.filter((t) => t.slot).length} scheduled`
+              : agents[k][1]
+            return `<section><div class="row"><h2 class="row fill-space">${isProject ? pin(k) : `<span class="emblem">${icon(agents[k][0], 16)}</span>`}${k}</h2><button class="btn" onclick="filterBy(${isProject ? `'${k}',''` : `'','${k}'`})">View all ${icon("right", 14)}</button></div><p class="dim">${detailLine}</p>${
+              pending.length
+                ? pending
+                    .slice(0, 3)
+                    .map((t) => rowTask(t))
+                    .join("")
+                : '<p class="dim" style="margin-top:10px">No open tasks</p>'
+            }</section>`
+          })
+          .join("")}</div></div>`
+      }
+      function taskView() {
+        if (variant === "B" || (variant === "C" && peek))
+          return `<div class="col focus" style="flex:1">${detail(variant === "C")}</div>`
+        if (variant === "C") return `${heading()}<div class="board">${sections(true)}</div>`
+        return `<div class="split ${peek ? "peek" : ""}"><section class="queue col">${heading()}<div class="tabs">${["All", "Suggested", "Scheduled"].map((v) => `<button class="tab ${tab === v ? "on" : ""}" onclick="pickTab('${v}')">${v}</button>`).join("")}<span class="fill-space"></span>${ib("filter", "Filter tasks", "filterTasks()")}</div><div class="feed">${sections()}</div></section>${detail(matchMedia("(max-width:675px)").matches)}</div>`
+      }
+      function render() {
+        const top = $(".feed")?.scrollTop || 0
+        reportView?.(statusView())
+        $("#main").innerHTML =
+          page === "Tasks"
+            ? taskView()
+            : page === "Calendar"
+              ? calendarView()
+              : page === "Timesheets"
+                ? timesheetView()
+                : directory(page === "Projects")
+        if ($(".feed")) $(".feed").scrollTop = top
+        $(".prototype").innerHTML =
+          page === "Tasks"
+            ? `<div id="switch">${ib("left", "Previous layout", "cycle(-1)")}<span>${{ A: "A · Split", B: "B · Focus", C: "C · Board" }[variant]}</span>${ib("right", "Next layout", "cycle(1)")}</div>`
+            : ""
+      }
+      function reveal() {
+        $(".feed .item.on")?.scrollIntoView({ block: "nearest" })
+      }
+      function cycle(delta) {
+        variant = "ABC"[("ABC".indexOf(variant) + delta + 3) % 3]
+        const url = new URL(location.href)
+        url.searchParams.set("variant", variant)
+        try {
+          history.replaceState(null, "", url.href)
+        } catch {}
+        peek = false
+        tab = "All"
+        closed.delete(current()?.group)
+        selected = selected || subset()[0]?.id
+        render()
+        reveal()
+      }
+      function go(name) {
+        if (name === "Search") return findTask()
+        page = name
+        wk.selected = null
+        project = ""
+        agent = ""
+        peek = false
+        tab = "All"
+        if (name === "Tasks") {
+          selected = subset().find((t) => t.group !== "Resolved")?.id || subset()[0]?.id
+          closed.delete(current()?.group)
+        }
+        render()
+      }
+      function openTask(id) {
+        if ($("#modal").open) $("#modal").close()
+        if (page !== "Tasks" || !subset().some((t) => t.id === id)) {
+          project = ""
+          agent = ""
+          tab = "All"
+        }
+        page = "Tasks"
+        selected = id
+        peek = true
+        closed.delete(current().group)
+        render()
+        reveal()
+      }
+      function toggleGroup(g) {
+        if (closed.has(g)) closed.delete(g)
+        else closed.add(g)
+        render()
+      }
+      function pickTab(v) {
+        tab = v
+        peek = false
+        selected = subset()[0]?.id
+        closed.delete(current()?.group)
+        render()
+        if ($(".feed")) $(".feed").scrollTop = 0
+      }
+      function filterBy(p, a) {
+        page = "Tasks"
+        agent = a
+        project = p
+        pickTab("All")
+      }
+      function stepTask(n) {
+        const list = subset()
+        openTask(list[(list.indexOf(current()) + n + list.length) % list.length].id)
+      }
+      function seeSlot() {
+        wk.offset = Math.floor(current().slot.day / 7)
+        go("Calendar")
+      }
+      function toast(s) {
+        $("#toast").textContent = s
+        clearTimeout(toast.timer)
+        toast.timer = setTimeout(() => ($("#toast").textContent = ""), 2900)
+      }
+      function modal(title, body, ok = "", onSave = null) {
+        const d = $("#modal")
+        d.setAttribute("aria-label", title)
+        d.innerHTML = `<form class="modal"><div class="row"><h2 class="fill-space">${esc(title)}</h2><button type="button" class="iconbtn" aria-label="Close dialog" onclick="endModal()">${icon("close")}</button></div>${body}${ok ? `<div class="actions"><button type="button" class="btn" onclick="endModal()">Cancel</button><button class="btn primary">${ok}</button></div>` : ""}</form>`
+        d.querySelector("form").onsubmit = (e) => {
+          e.preventDefault()
+          onSave?.(new FormData(e.target))
+        }
+        if (!d.open) d.showModal()
+      }
+      function endModal() {
+        $("#modal").close()
+      }
+      function evidence(i) {
+        const [type, title, when, text] = current().sources[i]
+        modal(title, `<div class="row dim">${sourceIcon(type)}${esc(when)}</div><p>${esc(text)}</p>`)
+      }
+      function filterTasks() {
+        modal(
+          "Filter tasks",
+          `<label>Project<select name="p">${options([["", "All projects"], ...Object.keys(projects).map((p) => [p, p])], project)}</select></label><label>Agent<select name="a">${options(
+            [
+              ["", "All agents"],
+              ...Object.keys(agents)
+                .concat("You")
+                .map((p) => [p, p])
+            ],
+            agent
+          )}</select></label>`,
+          "Show tasks",
+          (f) => {
+            endModal()
+            filterBy(f.get("p"), f.get("a"))
+          }
+        )
+      }
+      function findTask() {
+        modal(
+          "Search tasks",
+          '<input autofocus type="search" placeholder="Search titles, projects or sources" aria-label="Search tasks" oninput="results(this.value)"><div class="find"></div>'
+        )
+        results("")
+      }
+      function results(q) {
+        const list = tasks.filter((t) =>
+          [t.title, t.project, t.agent, t.body, ...t.sources.flat()]
+            .join(" ")
+            .toLowerCase()
+            .includes(q.trim().toLowerCase())
+        )
+        $(".find").innerHTML = list.map((t) => rowTask(t)).join("") || '<p class="empty">No matching tasks</p>'
+        $(".find").closest("form").onsubmit = (e) => {
+          e.preventDefault()
+          if (list.length) openTask(list[0].id)
+        }
+      }
+      function settings() {
+        modal(
+          "Desktop prototype",
+          "<p>Wednesday, December 9 · 10:30 AM</p><p>All data is fictional. Actions stay in this window. Reload to restore the sample day.</p><p>Which layout makes the next decision easiest? Switch between Split, Focus and Board with ← and →. Use ⌘ K to find a task.</p>",
+          "Reset day",
+          () => location.reload()
+        )
+      }
+      function newTask() {
+        modal(
+          "Add task",
+          `<label>Title<input required autofocus name="title" maxlength="100" placeholder="What needs doing?" pattern=".*\\S.*"></label><label>Project<select name="p">${options(
+            Object.keys(projects).map((p) => [p, p]),
+            project
+          )}</select></label><label>Notes<textarea rows="3" name="body" placeholder="Add context"></textarea></label>`,
+          "Add task",
+          (f) => {
+            const t = task(
+              "local" + tasks.length,
+              f.get("title").trim(),
+              f.get("p"),
+              "You",
+              "Important",
+              "Now",
+              "Added by you",
+              f.get("body") || "Added by you.",
+              [],
+              ["Finish the work"],
+              "Start task",
+              ""
+            )
+            tasks.unshift(t)
+            endModal()
+            filterBy("", "")
+            openTask(t.id)
+          }
+        )
+      }
+
+      function finishSheet() {
+        sheetDone = true
+        const t = tasks.find((t) => t.id === "sheet")
+        if (t.group === "Resolved") {
+          render()
+          return
+        }
+        t.group = "Resolved"
+        t.answer = `Confirmed ${tsFmt(tsSums(tsEntries).total)} · ${tsChoice}`
+        render()
+        toast("Tuesday confirmed")
+      }
+      function resolveTask(answer, logged = 0) {
+        const t = current(),
+          before = subset(),
+          idx = before.indexOf(t)
+        t.answer = answer
+        t.logged = logged
+        t.age = "Now"
+        t.group = "Resolved"
+        t.draft = ""
+        endModal()
+        const next = subset().filter((v) => v.group !== "Resolved")
+        selected = next[idx]?.id || next[0]?.id
+        peek = false
+        if (!selected && tab !== "All") {
+          tab = "All"
+          selected = subset().find((v) => v.group !== "Resolved")?.id
+        }
+        render()
+        reveal()
+        toast(logged ? tsFmt(logged) + " added to today’s timesheet" : "Moved to Resolved")
+      }
+      function completeTask() {
+        if (current().id === "sheet") return takeAction()
+        modal(
+          "Complete task",
+          `<p>${esc(current().title)}</p><label>Time to add to today’s timesheet (minutes)<input type="number" min="0" max="600" name="minutes" value="0" required></label><p class="dim small">Only include time not already recorded. Scheduled time is never added automatically.</p>`,
+          "Complete",
+          (f) => resolveTask("Completed", Number(f.get("minutes")))
+        )
+      }
+      function takeAction() {
+        const t = current()
+        if (t.id === "sheet") {
+          tsTab = "yesterday"
+          tsSel = "gap"
+          go("Timesheets")
+          return
+        }
+        if (t.started) {
+          completeTask()
+          return
+        }
+        if (!t.content) {
+          t.started = true
+          render()
+          toast("Task started")
+          return
+        }
+        if (t.id === "train") {
+          modal(
+            "Choose a departure",
+            `<p>${t.content}</p><label>Departure<select name="time"><option>8:10 AM</option><option>9:05 AM</option></select></label><small>This saves a preference only.</small>`,
+            "Save choice",
+            (f) => resolveTask("Selected " + f.get("time"))
+          )
+          return
+        }
+        const draft = t.id === "reply"
+        modal(
+          t.cta,
+          draft
+            ? `<label>Draft reply<textarea name="text" rows="5" required>${t.content}</textarea></label><small>Approval stays in this demo. No email will be sent.</small>`
+            : `<p style="white-space:pre-line">${t.content}</p>`,
+          t.id === "review" ? "Approve brief" : draft ? "Approve draft" : "Approve",
+          (f) => resolveTask(draft ? "Draft approved · " + f.get("text") : "Approved · " + t.content)
+        )
+      }
+      function answerText(form) {
+        const msg = form.elements.message.value.trim()
+        if (!msg) return
+        if (current().agent === "You" || current().id === "sheet") {
+          current().sources.push(["file", "Your note", "Just now", msg])
+          current().draft = ""
+          render()
+          toast("Note added")
+          return
+        }
+        resolveTask("Your reply · " + msg)
+      }
+      function moreTask() {
+        const t = current()
+        if (t.group === "Resolved") {
+          modal(
+            "Task details",
+            `<p>${esc(t.title)}</p><p style="white-space:pre-line">${esc(t.answer)}</p>${t.logged ? `<small>${tsFmt(t.logged)} added to today’s timesheet</small>` : ""}`
+          )
+          return
+        }
+        modal(
+          "Task options",
+          `<button type="button" class="btn" onclick="schedule()">${icon("calendar")}${t.slot ? "Move calendar block" : "Schedule task"}</button>
+ ${t.slot ? '<button type="button" class="btn" onclick="unschedule()">Remove from calendar</button>' : ""}
+ <label>Dismissal reason<select name="reason">${["Already handled", "Stale", "Not relevant", "Wrong context"].map((v) => `<option>${v}</option>`).join("")}</select></label>`,
+          "Dismiss task",
+          (f) => {
+            t.slot = null
+            resolveTask("Dismissed · " + f.get("reason"))
+          }
+        )
+      }
+      function unschedule() {
+        const t = current()
+        t.slot = null
+        t.sources = t.sources.filter(([kind, title]) => kind !== "calendar" || title !== "Focus block")
+        if (t.agent === "Planner" && !t.content) {
+          t.hint = "Choose a new time"
+          t.body = "You removed this block from your calendar. Choose a new time or start the work now."
+          t.steps = ["Finish the work"]
+        }
+        t.group = t.oldGroup || "Suggested"
+        endModal()
+        filterBy("", "")
+        openTask(t.id)
+        toast("Calendar block removed")
+      }
+      function scheduleAt(day, hour) {
+        schedule(day, hour, true)
+      }
+      function schedule(day = current()?.slot?.day ?? 2, hour = current()?.slot?.start ?? 11, choose = false) {
+        const open = tasks.filter((t) => t.group !== "Resolved")
+        if (!open.length) {
+          toast("No open tasks to schedule")
+          return
+        }
+        const t = choose ? open[0] : current()
+        const minutes = choose ? 60 : t.slot?.duration || 60
+        const days = Array.from(
+          new Set([day, ...Array.from({ length: 21 }, (_, i) => i + 2).filter((n) => n % 7 < 5)])
+        ).sort((a, b) => a - b)
+        const times = Array.from({ length: 20 }, (_, i) => i / 2 + 8)
+        const free = (h) => wk.isFree(day, h, minutes, t.id) && h + minutes / 60 <= 18
+        if (!free(hour)) hour = times.find((h) => h >= hour && free(h)) ?? times.find(free) ?? hour
+        modal(
+          "Schedule task",
+          `${
+            choose
+              ? `<label>Task<select name="task">${options(
+                  open.map((v) => [v.id, v.title]),
+                  t.id
+                )}</select></label>`
+              : `<p>${esc(t.title)}</p>`
+          }
+ <label>Day<select name="day">${options(
+   days.map((n) => [n, wk.fmtDate(n, { weekday: "long", month: "short", day: "numeric" })]),
+   day
+ )}</select></label>
+ <div class="row"><label class="fill-space">Start<select name="start">${options(
+   times.map((n) => [n, wk.fmtTime(n)]),
+   hour
+ )}</select></label><label class="fill-space">Duration<select name="duration">${options(
+   [15, 30, 45, 60, 90, 120].map((n) => [n, tsFmt(n)]),
+   minutes
+ )}</select></label></div><div role="alert" class="small" style="color:#ac462c"></div>`,
+          "Save to calendar",
+          (f) => {
+            const target = choose ? tasks.find((v) => v.id === f.get("task")) : t
+            const slot = {
+              day: Number(f.get("day")),
+              start: Number(f.get("start")),
+              duration: Number(f.get("duration"))
+            }
+            if (!wk.isFree(slot.day, slot.start, slot.duration, target.id) || slot.start + slot.duration / 60 > 18) {
+              $("#modal [role=alert]").textContent = "Choose a free time between 08:00 and 18:00."
+              return
+            }
+            if (!target.slot) target.oldGroup = target.group
+            target.slot = slot
+            if (target.agent === "Planner" && !target.content) {
+              target.body = "You have time set aside. Start when you’re ready or move the block."
+              target.steps = ["Reserve time", "Finish the work"]
+              target.sources = target.sources.filter(([, title]) => title !== "Focus block")
+              target.sources.unshift(["calendar", "Focus block", tsFmt(slot.duration), slotText(slot)])
+            }
+            target.group = "Scheduled"
+            target.age = "Now"
+            endModal()
+            selected = target.id
+            seeSlot()
+            toast("Scheduled · " + slotText(slot))
+          }
+        )
+      }
+      document.addEventListener("keydown", (e) => {
+        if ($("#modal").open || e.target.closest("input,textarea,select,[contenteditable]")) return
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault()
+          findTask()
+          return
+        }
+        if (e.altKey || e.ctrlKey || e.metaKey || page !== "Tasks") return
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault()
+          cycle(e.key === "ArrowRight" ? 1 : -1)
+        }
+        if ((e.key === "ArrowDown" || e.key === "ArrowUp") && current()) {
+          e.preventDefault()
+          stepTask(e.key === "ArrowDown" ? 1 : -1)
+        }
+        if (e.key === "Escape") {
+          peek = false
+          render()
+        }
+      })
+      matchMedia("(max-width:675px)").addEventListener("change", () => render())
+    </script>
+    <style>
+      @scope (#app) {
+        .wk-root {
+          flex: 1;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          background: #fff;
+          color: var(--ink);
+          font-size: 14px;
+          position: relative;
+        }
+        .wk-root .topbar {
+          flex: none;
+          box-sizing: border-box;
+          border-bottom: 1px solid var(--line);
+        }
+        .wk-title {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 600;
+          letter-spacing: -0.01em;
+        }
+        .wk-range {
+          color: var(--muted);
+          white-space: nowrap;
+        }
+        .wk-spacer {
+          flex: 1;
+        }
+        .wk-hint {
+          color: var(--muted);
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        @media (max-width: 1100px) {
+          .wk-hint {
+            display: none;
+          }
+        }
+        .wk-scroll {
+          flex: 1;
+          min-height: 0;
+          overflow: auto;
+          display: flex;
+          flex-direction: column;
+        }
+        .wk-head,
+        .wk-body {
+          display: grid;
+          grid-template-columns: 58px repeat(5, minmax(0, 1fr));
+        }
+        .wk-head {
+          position: sticky;
+          top: 0;
+          z-index: 5;
+          background: #fff;
+          border-bottom: 1px solid var(--line);
+          flex: none;
+        }
+        .wk-dayname {
+          padding: 9px 10px;
+          border-left: 1px solid var(--line);
+          color: var(--muted);
+          font-size: 12px;
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          white-space: nowrap;
+          overflow: hidden;
+        }
+        .wk-dayname b {
+          font-size: 20px;
+          font-weight: 500;
+          color: var(--ink);
+        }
+        .wk-today {
+          box-shadow: inset 0 -2px var(--primary);
+        }
+        .wk-today,
+        .wk-today b {
+          color: var(--primary);
+        }
+        .wk-body {
+          flex: 1 0 auto;
+          padding-top: 9px;
+        }
+        .wk-times,
+        .wk-col {
+          position: relative;
+        }
+        .wk-time {
+          position: absolute;
+          right: 9px;
+          transform: translateY(-50%);
+          font-size: 11px;
+          color: var(--muted);
+          font-variant-numeric: tabular-nums;
+        }
+        .wk-col {
+          border-left: 1px solid var(--line);
+        }
+        .wk-col.wk-now-col {
+          background: #fbfcf9;
+        }
+        .wk-hour {
+          position: absolute;
+          left: 0;
+          right: 0;
+          box-sizing: border-box;
+          border: 0;
+          border-top: 1px solid var(--line);
+          background: transparent;
+          padding: 0 8px;
+          font:
+            12px "Sora Variable",
+            system-ui,
+            sans-serif;
+          color: var(--primary);
+          text-align: left;
+          margin: 0;
+        }
+        button.wk-hour {
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
+        .wk-hour span {
+          opacity: 0;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+        }
+        button.wk-hour:hover,
+        button.wk-hour:focus-visible {
+          background: #f1f4eb;
+        }
+        button.wk-hour:hover span,
+        button.wk-hour:focus-visible span {
+          opacity: 1;
+        }
+        .wk-event {
+          position: absolute;
+          left: 4px;
+          right: 5px;
+          z-index: 2;
+          box-sizing: border-box;
+          border: 0;
+          border-left: 3px solid var(--wk-c);
+          border-radius: 5px;
+          background: var(--wk-bg);
+          color: var(--ink);
+          text-align: left;
+          font:
+            12px/1.35 "Sora Variable",
+            system-ui,
+            sans-serif;
+          padding: 5px 8px;
+          margin: 1px 0;
+          overflow: hidden;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .wk-event:hover {
+          filter: brightness(0.97);
+          box-shadow: 0 2px 8px rgba(30, 35, 30, 0.1);
+        }
+        .wk-event:focus-visible,
+        .wk-hour:focus-visible {
+          outline: 2px solid var(--primary);
+          outline-offset: -2px;
+        }
+        .wk-event strong {
+          font-weight: 600;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          flex: none;
+          white-space: nowrap;
+        }
+        .wk-event small {
+          font-size: 11px;
+          color: var(--muted);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          flex: none;
+        }
+        .wk-event.wk-short {
+          flex-direction: row;
+          align-items: center;
+          gap: 6px;
+          padding-top: 0;
+          padding-bottom: 0;
+        }
+        .wk-short strong {
+          flex: 0 1 auto;
+          min-width: 0;
+        }
+        .wk-important {
+          --wk-c: #c2765a;
+          --wk-bg: #fbeee8;
+        }
+        .wk-suggested {
+          --wk-c: #8d7fb5;
+          --wk-bg: #f1eef8;
+        }
+        .wk-scheduled {
+          --wk-c: #6f844f;
+          --wk-bg: #edf2e4;
+        }
+        .wk-resolved {
+          --wk-c: #a4a69f;
+          --wk-bg: #f2f2ef;
+        }
+        .wk-resolved strong {
+          text-decoration: line-through;
+          color: var(--muted);
+        }
+        .wk-meeting {
+          --wk-c: #6c8fa8;
+          --wk-bg: #eaf2f7;
+        }
+        .wk-now {
+          position: absolute;
+          left: 0;
+          right: 0;
+          height: 0;
+          border-top: 1.5px solid var(--primary);
+          z-index: 3;
+          pointer-events: none;
+        }
+        .wk-now::before {
+          content: "";
+          position: absolute;
+          left: -4px;
+          top: -4.5px;
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--primary);
+        }
+        .wk-shade {
+          position: absolute;
+          inset: 0;
+          z-index: 10;
+          background: rgba(35, 39, 35, 0.18);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .wk-card {
+          width: 340px;
+          max-width: calc(100% - 32px);
+          background: #fff;
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          box-shadow: 0 18px 50px rgba(25, 30, 25, 0.18);
+          padding: 20px;
+        }
+        .wk-card header {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+        }
+        .wk-card h2 {
+          flex: 1;
+          margin: 0;
+          font-size: 17px;
+          font-weight: 600;
+        }
+        .wk-card p {
+          margin: 12px 0 0;
+          line-height: 1.5;
+        }
+        .wk-card .wk-meta {
+          color: var(--muted);
+          font-size: 13px;
+        }
+      }
+    </style>
+    <script>
+      var wk = {
+        offset: 0,
+        selected: null,
+        now: { day: 2, hour: 10.5 },
+        dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        meetings: [
+          {
+            id: "standup-0",
+            day: 0,
+            start: 9,
+            duration: 30,
+            title: "Daily stand-up",
+            place: "Video call",
+            note: "Progress, plans and blockers.",
+            weekly: true
+          },
+          {
+            id: "standup-1",
+            day: 1,
+            start: 9,
+            duration: 30,
+            title: "Daily stand-up",
+            place: "Video call",
+            note: "Progress, plans and blockers.",
+            weekly: true
+          },
+          {
+            id: "standup-2",
+            day: 2,
+            start: 9,
+            duration: 30,
+            title: "Daily stand-up",
+            place: "Video call",
+            note: "Progress, plans and blockers.",
+            weekly: true
+          },
+          {
+            id: "standup-3",
+            day: 3,
+            start: 9,
+            duration: 30,
+            title: "Daily stand-up",
+            place: "Video call",
+            note: "Progress, plans and blockers.",
+            weekly: true
+          },
+          {
+            id: "standup-4",
+            day: 4,
+            start: 9,
+            duration: 30,
+            title: "Daily stand-up",
+            place: "Video call",
+            note: "Progress, plans and blockers.",
+            weekly: true
+          },
+          {
+            id: "planning",
+            day: 0,
+            start: 13,
+            duration: 60,
+            title: "Weekly planning",
+            place: "Meeting room 2",
+            note: "Agree on the priorities for the week.",
+            weekly: true
+          },
+          {
+            id: "design",
+            day: 0,
+            start: 10,
+            duration: 90,
+            title: "Design review",
+            place: "Video call",
+            note: "Walk through the latest screens and collect comments."
+          },
+          {
+            id: "one",
+            day: 3,
+            start: 15,
+            duration: 60,
+            title: "One-to-one",
+            place: "Meeting room 1",
+            note: "Open conversation and follow-ups."
+          },
+          {
+            id: "roadmap",
+            day: 2,
+            start: 14,
+            duration: 60,
+            title: "Roadmap check-in",
+            place: "Video call",
+            note: "Review milestones and dependencies."
+          },
+          {
+            id: "feedback",
+            day: 3,
+            start: 10,
+            duration: 60,
+            title: "Feedback session",
+            place: "Meeting room 2",
+            note: "Go through recent user feedback."
+          },
+          {
+            id: "wrap",
+            day: 4,
+            start: 15,
+            duration: 45,
+            title: "Week wrap-up",
+            place: "Video call",
+            note: "Close the week and note what carries over.",
+            weekly: true
+          }
+        ],
+        date: function (day) {
+          return new Date(2026, 11, 7 + day)
+        },
+        fmtDate: function (day, opts) {
+          return wk.date(day).toLocaleDateString("en-US", opts)
+        },
+        fmtTime: function (h) {
+          var m = Math.round(h * 60)
+          return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0")
+        },
+        span: function (e) {
+          return wk.fmtTime(e.start) + " – " + wk.fmtTime(e.start + e.duration / 60)
+        },
+        weekMeetings: function (offset) {
+          return wk.meetings.filter(function (m) {
+            return offset === 0 || m.weekly
+          })
+        },
+        isFree: function (day, start, duration, ignoreTaskId) {
+          var end = start + (duration || 60) / 60
+          var week = Math.floor(day / 7),
+            inWeek = day - week * 7
+          function hits(e) {
+            return start < e.start + e.duration / 60 && end > e.start
+          }
+          return (
+            !wk.weekMeetings(week).some(function (m) {
+              return m.day === inWeek && hits(m)
+            }) &&
+            !tasks.some(function (t) {
+              return t.id !== ignoreTaskId && t.slot && t.slot.day === day && hits(t.slot)
+            })
+          )
+        },
+        move: function (delta) {
+          wk.offset = delta === 0 ? 0 : wk.offset + delta
+          wk.selected = null
+          render()
+        },
+        show: function (id) {
+          wk.selected = id
+          render()
+          var b = document.querySelector(".wk-close")
+          if (b) b.focus()
+        },
+        close: function () {
+          wk.selected = null
+          render()
+        },
+        event: function (e, o) {
+          var short = e.duration <= 45
+          var label = e.title + ", " + wk.dayNames[o.day] + " " + wk.span(e) + (o.sub ? ", " + o.sub : "")
+          return (
+            '<button type="button" class="wk-event wk-' +
+            o.kind +
+            (short ? " wk-short" : "") +
+            '" style="top:' +
+            o.pct(e.start) +
+            "%;height:calc(" +
+            (e.duration / 60 / o.hours) * 100 +
+            '% - 2px)" data-id="' +
+            esc(e.id) +
+            '" onclick="' +
+            o.action +
+            '" title="' +
+            esc(label) +
+            '" aria-label="' +
+            esc(label) +
+            '"><strong>' +
+            esc(e.title) +
+            "</strong><small>" +
+            (short ? wk.fmtTime(e.start) : wk.span(e)) +
+            "</small>" +
+            (!short && o.sub ? "<small>" + esc(o.sub) + "</small>" : "") +
+            "</button>"
+          )
+        }
+      }
+
+      function calendarView() {
+        var base = wk.offset * 7
+        var meetings = wk.weekMeetings(wk.offset)
+        var placed = tasks.filter(function (t) {
+          return t.slot && t.slot.day >= base && t.slot.day < base + 5
+        })
+        var all = placed
+          .map(function (t) {
+            return t.slot
+          })
+          .concat(meetings)
+        var first = Math.min.apply(
+          null,
+          [8].concat(
+            all.map(function (e) {
+              return Math.floor(e.start)
+            })
+          )
+        )
+        var last = Math.max.apply(
+          null,
+          [18].concat(
+            all.map(function (e) {
+              return Math.ceil(e.start + e.duration / 60)
+            })
+          )
+        )
+        var hours = last - first
+        function pct(h) {
+          return ((h - first) / hours) * 100
+        }
+
+        var head = "<div></div>",
+          cols = '<div class="wk-times">'
+        for (var h = first; h <= last; h++)
+          cols += '<span class="wk-time" style="top:' + pct(h) + '%">' + wk.fmtTime(h) + "</span>"
+        cols += "</div>"
+
+        wk.dayNames.forEach(function (name, d) {
+          var day = base + d,
+            today = day === wk.now.day
+          head +=
+            '<div class="wk-dayname' +
+            (today ? " wk-today" : "") +
+            '"><b>' +
+            wk.date(day).getDate() +
+            "</b>" +
+            name +
+            "</div>"
+          cols += '<div class="wk-col' + (today ? " wk-now-col" : "") + '">'
+          for (var h = first; h < last; h++) {
+            var style = 'style="top:' + pct(h) + "%;height:" + 100 / hours + '%"'
+            cols += wk.isFree(day, h, 60)
+              ? '<button type="button" class="wk-hour" ' +
+                style +
+                ' onclick="scheduleAt(' +
+                day +
+                "," +
+                h +
+                ')" aria-label="Schedule a task on ' +
+                name +
+                " at " +
+                wk.fmtTime(h) +
+                '"><span>' +
+                icon("plus", 14) +
+                "Schedule " +
+                wk.fmtTime(h) +
+                "</span></button>"
+              : '<div class="wk-hour" ' + style + "></div>"
+          }
+          meetings
+            .filter(function (m) {
+              return m.day === d
+            })
+            .forEach(function (m) {
+              cols += wk.event(m, {
+                day: d,
+                pct: pct,
+                hours: hours,
+                kind: "meeting",
+                sub: m.place,
+                action: "wk.show(this.dataset.id)"
+              })
+            })
+          placed
+            .filter(function (t) {
+              return t.slot.day === day
+            })
+            .forEach(function (t) {
+              var e = { id: t.id, title: t.title, start: t.slot.start, duration: t.slot.duration }
+              cols += wk.event(e, {
+                day: d,
+                pct: pct,
+                hours: hours,
+                kind: t.group.toLowerCase(),
+                sub: t.project,
+                action: "openTask(this.dataset.id)"
+              })
+            })
+          if (today) cols += '<div class="wk-now" style="top:' + pct(wk.now.hour) + '%" aria-hidden="true"></div>'
+          cols += "</div>"
+        })
+
+        var card = ""
+        var m = meetings.filter(function (x) {
+          return x.id === wk.selected
+        })[0]
+        if (m) {
+          card =
+            '<div class="wk-shade" onclick="if(event.target===this)wk.close()"><div class="wk-card" role="dialog" aria-label="' +
+            esc(m.title) +
+            '"><header><h2>' +
+            esc(m.title) +
+            '</h2><button type="button" class="iconbtn wk-close" onclick="wk.close()" aria-label="Close">' +
+            icon("close") +
+            "</button></header><p>" +
+            wk.fmtDate(base + m.day, { weekday: "long", month: "long", day: "numeric" }) +
+            "<br>" +
+            wk.span(m) +
+            '</p><p class="wk-meta">' +
+            esc(m.place) +
+            "</p><p>" +
+            esc(m.note) +
+            "</p></div></div>"
+        }
+
+        return (
+          '<section class="wk-root"><div class="topbar"><h1 class="wk-title">Calendar</h1><span class="wk-range">' +
+          wk.fmtDate(base, { month: "short", day: "numeric" }) +
+          " – " +
+          wk.fmtDate(base + 4, { month: "short", day: "numeric", year: "numeric" }) +
+          '</span><span class="wk-spacer"></span><span class="wk-hint">Click an empty hour to schedule a task</span>' +
+          '<button type="button" class="btn" onclick="wk.move(0)">Today</button>' +
+          '<button type="button" class="iconbtn" onclick="wk.move(-1)" aria-label="Previous week">' +
+          icon("left") +
+          "</button>" +
+          '<button type="button" class="iconbtn" onclick="wk.move(1)" aria-label="Next week">' +
+          icon("right") +
+          "</button></div>" +
+          '<div class="wk-scroll"><div class="wk-head">' +
+          head +
+          '</div><div class="wk-body" style="min-height:' +
+          hours * 52 +
+          'px">' +
+          cols +
+          "</div></div>" +
+          card +
+          "</section>"
+        )
+      }
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && wk.selected && document.querySelector(".wk-shade")) wk.close()
+      })
+    </script>
+    <style>
+      @scope (#app) {
+        .ts-body {
+          flex: 1;
+          min-height: 0;
+          display: flex;
+          border-top: 1px solid var(--line);
+          color: var(--ink);
+          font-size: 14px;
+        }
+        .ts-main {
+          flex: 1;
+          min-width: 0;
+          overflow: auto;
+          padding: 20px 24px;
+        }
+        .ts-side {
+          width: clamp(250px, 30%, 360px);
+          flex: none;
+          overflow: auto;
+          border-left: 1px solid var(--line);
+          padding: 20px;
+          background: var(--background);
+        }
+        .ts-wrap {
+          max-width: 780px;
+          margin: 0 auto;
+        }
+        .ts-title {
+          font-size: 17px;
+          font-weight: 600;
+          margin: 0;
+          white-space: nowrap;
+        }
+        .ts-grow {
+          flex: 1;
+        }
+        .ts-tabs {
+          display: flex;
+          gap: 2px;
+          padding: 2px;
+          background: #f1f2ee;
+          border-radius: 8px;
+        }
+        .ts-tabs button {
+          font: inherit;
+          font-size: 13px;
+          border: 0;
+          background: none;
+          color: var(--muted);
+          padding: 4px 12px;
+          border-radius: 6px;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .ts-tabs button.ts-on {
+          background: #fff;
+          color: var(--ink);
+          box-shadow: 0 1px 3px #0001;
+        }
+        .ts-head {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+          margin-bottom: 14px;
+        }
+        .ts-total {
+          font-size: 30px;
+          font-weight: 600;
+          letter-spacing: -0.02em;
+          font-variant-numeric: tabular-nums;
+          line-height: 1.15;
+        }
+        .ts-sub {
+          color: var(--muted);
+          font-size: 13px;
+        }
+        .ts-bar {
+          display: flex;
+          height: 6px;
+          gap: 2px;
+          border-radius: 4px;
+          overflow: hidden;
+          margin-bottom: 8px;
+        }
+        .ts-legend {
+          display: flex;
+          gap: 16px;
+          flex-wrap: wrap;
+          margin-bottom: 18px;
+          font-size: 13px;
+          color: var(--muted);
+        }
+        .ts-legend b {
+          font-weight: 500;
+          color: var(--ink);
+        }
+        .ts-dot {
+          display: inline-block;
+          width: 8px;
+          height: 8px;
+          border-radius: 3px;
+          margin-right: 6px;
+        }
+        .ts-Atlas {
+          background: #a9bd92;
+        }
+        .ts-Studio {
+          background: #b7bfd8;
+        }
+        .ts-Personal {
+          background: #e3c9a4;
+        }
+        .ts-Break {
+          background: #dcddd8;
+        }
+        .ts-gapfill {
+          background: repeating-linear-gradient(135deg, #e6c87a 0 3px, #f7ecd0 3px 6px);
+        }
+        .ts-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          width: 100%;
+          text-align: left;
+          font: inherit;
+          color: inherit;
+          background: #fff;
+          border: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 11px 10px;
+          cursor: pointer;
+        }
+        .ts-row:hover {
+          background: #f8f9f6;
+        }
+        .ts-row.ts-sel {
+          background: var(--sel);
+          box-shadow: inset 2px 0 var(--primary);
+        }
+        .ts-time {
+          width: 92px;
+          flex: none;
+          color: var(--muted);
+          font-size: 12.5px;
+          font-variant-numeric: tabular-nums;
+        }
+        .ts-stripe {
+          width: 4px;
+          align-self: stretch;
+          border-radius: 3px;
+          flex: none;
+        }
+        .ts-what {
+          flex: 1;
+          min-width: 0;
+        }
+        .ts-what div {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .ts-dur {
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+        }
+        .ts-row.ts-gap {
+          background: #fdf9ed;
+          border: 1px dashed #d9bc6c;
+          border-radius: 8px;
+          margin: 6px 0;
+        }
+        .ts-row.ts-gap.ts-sel {
+          box-shadow: 0 0 0 2px #e6c87a66;
+        }
+        .ts-row.ts-break {
+          color: var(--muted);
+        }
+        .ts-note {
+          display: flex;
+          gap: 10px;
+          align-items: flex-start;
+          padding: 11px 12px;
+          border-radius: 8px;
+          background: #f3f4f0;
+          font-size: 13px;
+          color: var(--muted);
+          margin-top: 16px;
+          line-height: 1.45;
+        }
+        .ts-note.ts-ok {
+          background: #eef3e8;
+          color: #43572f;
+        }
+        .ts-side h3 {
+          font-size: 15px;
+          margin: 4px 0 2px;
+          font-weight: 600;
+        }
+        .ts-label {
+          font-size: 11px;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          color: var(--muted);
+          margin: 20px 0 8px;
+        }
+        .ts-choices {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+        .ts-choice {
+          font: inherit;
+          font-size: 13px;
+          text-align: left;
+          color: inherit;
+          border: 1px solid var(--line);
+          background: #fff;
+          border-radius: 7px;
+          padding: 8px 10px;
+          cursor: pointer;
+        }
+        .ts-choice.ts-on {
+          border-color: var(--primary);
+          background: var(--sel);
+          font-weight: 500;
+        }
+        .ts-choice:disabled,
+        .ts-step button:disabled,
+        .ts-step input:disabled {
+          cursor: default;
+          opacity: 0.55;
+        }
+        .ts-step {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .ts-step button {
+          text-align: center;
+          font: inherit;
+          width: 30px;
+          height: 30px;
+          border: 1px solid var(--line);
+          background: #fff;
+          border-radius: 7px;
+          cursor: pointer;
+          color: inherit;
+        }
+        .ts-step input {
+          font: inherit;
+          width: 64px;
+          height: 30px;
+          box-sizing: border-box;
+          text-align: center;
+          border: 1px solid var(--line);
+          border-radius: 7px;
+          color: inherit;
+          background: #fff;
+        }
+        .ts-ev {
+          display: flex;
+          gap: 10px;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .ts-ev > span {
+          color: var(--muted);
+          flex: none;
+        }
+        .ts-ev div {
+          min-width: 0;
+          font-size: 13px;
+          line-height: 1.45;
+        }
+        .ts-ev small {
+          display: block;
+          color: var(--muted);
+          font-size: 12px;
+        }
+        .ts-confirm:disabled {
+          opacity: 0.45;
+          cursor: default;
+        }
+        .ts-empty {
+          padding: 18px 10px;
+          color: var(--muted);
+          border-bottom: 1px solid var(--line);
+        }
+      }
+    </style>
+    <script>
+      var tsTab = "yesterday",
+        tsSel = "gap",
+        tsChoice = null
+      var tsEntries = [
+        {
+          id: "a",
+          time: "09:00–09:30",
+          p: "Studio",
+          title: "Daily stand-up",
+          min: 30,
+          ev: [["calendar", "Daily stand-up · meeting", "Calendar, 09:00–09:30 · you attended"]]
+        },
+        {
+          id: "b",
+          time: "09:30–11:45",
+          p: "Atlas",
+          title: "Onboarding flow",
+          min: 135,
+          ev: [
+            ["pencil", "Design editor · focused session", "09:32–11:41 · active input"],
+            ["arrow", "Thread: Simplify the first-run steps", "6 messages from you"]
+          ]
+        },
+        {
+          id: "c",
+          time: "11:45–12:30",
+          p: "Break",
+          title: "Lunch",
+          min: 45,
+          ev: [["clock", "Screen locked", "11:47–12:28 · no input"]]
+        },
+        {
+          id: "d",
+          time: "12:30–13:15",
+          p: "Studio",
+          title: "Review and replies",
+          min: 45,
+          ev: [
+            ["arrow", "Thread: Feedback on the print layout", "4 replies from you, last at 13:14"],
+            ["pencil", "Document editor · session", "12:34–13:12"]
+          ]
+        },
+        {
+          id: "gap",
+          time: "13:15–14:00",
+          p: null,
+          title: "Unassigned time",
+          min: 45,
+          ev: [
+            ["arrow", "Thread: Migrate the settings screen", "You started an agent at 13:15 and replied at 14:00"],
+            ["clock", "Agent ran 13:15–13:52 · 37m", "Runtime only. It is never counted as your time."],
+            ["close", "No input on this computer", "13:18–13:57 · calendar is empty"]
+          ]
+        },
+        {
+          id: "e",
+          time: "14:00–16:45",
+          p: "Atlas",
+          title: "Settings migration",
+          min: 165,
+          ev: [
+            ["arrow", "Thread: Migrate the settings screen", "You reviewed the changes and sent 9 messages"],
+            ["pencil", "Code editor · focused session", "14:05–16:40"]
+          ]
+        },
+        {
+          id: "f",
+          time: "16:45–17:45",
+          p: "Personal",
+          title: "Portfolio notes",
+          min: 60,
+          ev: [["pencil", "Notes · session", "16:48–17:44 · active input"]]
+        }
+      ]
+      var tsToday = [
+        { time: "09:00–09:30", p: "Studio", title: "Daily stand-up", min: 30 },
+        { time: "09:30–10:30", p: "Atlas", title: "Onboarding flow · in progress", min: 60 }
+      ]
+      function tsDone() {
+        return typeof sheetDone !== "undefined" && sheetDone
+      }
+      function tsFmt(m) {
+        var h = Math.floor(m / 60),
+          r = m % 60
+        return h ? h + "h" + (r ? " " + r + "m" : "") : r + "m"
+      }
+      function tsProject(e) {
+        return e.id === "gap" ? tsChoice : e.p
+      }
+      function tsColor(p) {
+        return ["Atlas", "Studio", "Personal", "Break"].indexOf(p) > -1 ? "ts-" + p : "ts-Break"
+      }
+      function tsFind(id) {
+        return tsEntries.filter(function (e) {
+          return e.id === id
+        })[0]
+      }
+      function tsSums(list) {
+        var s = { total: 0, by: {} }
+        list.forEach(function (e) {
+          var p = tsProject(e)
+          if (!p) return
+          s.by[p] = (s.by[p] || 0) + e.min
+          if (p !== "Break") s.total += e.min
+        })
+        return s
+      }
+      function tsRender() {
+        var a = document.querySelector(".ts-main"),
+          b = document.querySelector(".ts-side"),
+          y = a ? a.scrollTop : 0,
+          z = b ? b.scrollTop : 0
+        render()
+        a = document.querySelector(".ts-main")
+        b = document.querySelector(".ts-side")
+        if (a) a.scrollTop = y
+        if (b) b.scrollTop = z
+      }
+      function tsShow(tab) {
+        tsTab = tab
+        tsRender()
+      }
+      function tsSelect(id) {
+        tsSel = id
+        tsRender()
+      }
+      function tsChoose(p) {
+        if (tsDone()) return
+        tsChoice = p
+        tsRender()
+      }
+      function tsSet(id, v) {
+        if (tsDone()) return
+        var n = parseInt(v, 10)
+        if (!isNaN(n)) tsFind(id).min = Math.max(1, Math.min(720, n))
+        tsRender()
+      }
+      function tsConfirm() {
+        if (tsChoice && !tsDone()) finishSheet()
+      }
+      function tsBreakdown(s, open) {
+        var names = Object.keys(s.by).filter(function (p) {
+          return s.by[p] > 0
+        })
+        return (
+          '<div class="ts-bar">' +
+          names
+            .map(function (p) {
+              return '<i class="' + tsColor(p) + '" style="flex:' + s.by[p] + '"></i>'
+            })
+            .join("") +
+          (open ? '<i class="ts-gapfill" style="flex:' + open + '"></i>' : "") +
+          '</div><div class="ts-legend">' +
+          names
+            .map(function (p) {
+              return (
+                '<span><i class="ts-dot ' + tsColor(p) + '"></i>' + esc(p) + " <b>" + tsFmt(s.by[p]) + "</b></span>"
+              )
+            })
+            .join("") +
+          (open ? '<span><i class="ts-dot ts-gapfill"></i>Unresolved <b>' + tsFmt(open) + "</b></span>" : "") +
+          "</div>"
+        )
+      }
+      function tsRow(e, click) {
+        var p = tsProject(e),
+          gap = !p,
+          tag = click ? "button" : "div"
+        return (
+          "<" +
+          tag +
+          ' class="ts-row' +
+          (gap ? " ts-gap" : "") +
+          (p === "Break" ? " ts-break" : "") +
+          (click && tsSel === e.id ? " ts-sel" : "") +
+          '"' +
+          (click
+            ? " onclick=\"tsSelect('" + e.id + '\')" aria-pressed="' + (tsSel === e.id) + '"'
+            : ' style="cursor:default"') +
+          '><span class="ts-time">' +
+          esc(e.time || "Completed") +
+          '</span><span class="ts-stripe ' +
+          (gap ? "ts-gapfill" : tsColor(p)) +
+          '"></span><span class="ts-what"><div>' +
+          esc(e.id === "gap" && p ? (p === "Break" ? "Break" : "Added by you") : e.title) +
+          '</div><div class="ts-sub">' +
+          esc(p || "Choose a project or break") +
+          '</div></span><span class="ts-dur">' +
+          tsFmt(e.min) +
+          "</span></" +
+          tag +
+          ">"
+        )
+      }
+      function tsInspector() {
+        var e = tsFind(tsSel),
+          p = tsProject(e),
+          off = tsDone() ? " disabled" : ""
+        var h =
+          '<div class="ts-sub">' +
+          e.time +
+          "</div><h3>" +
+          esc(e.id === "gap" ? (p ? "Gap resolved" : "What was this time?") : e.title) +
+          '</h3><div class="ts-sub">' +
+          esc(p || "Not counted until you decide") +
+          "</div>"
+        if (e.id === "gap")
+          h +=
+            '<div class="ts-label">Count it as</div><div class="ts-choices">' +
+            ["Atlas", "Studio", "Personal", "Break"]
+              .map(function (c) {
+                return (
+                  '<button class="ts-choice' +
+                  (tsChoice === c ? " ts-on" : "") +
+                  '" aria-pressed="' +
+                  (tsChoice === c) +
+                  '" onclick="tsChoose(\'' +
+                  c +
+                  "')\"" +
+                  off +
+                  '><i class="ts-dot ts-' +
+                  c +
+                  '"></i>' +
+                  c +
+                  "</button>"
+                )
+              })
+              .join("") +
+            "</div>"
+        h +=
+          '<div class="ts-label">Duration in minutes</div><div class="ts-step"><button aria-label="15 minutes less" onclick="tsSet(\'' +
+          e.id +
+          "'," +
+          (e.min - 15) +
+          ')"' +
+          off +
+          '>−</button><input type="number" min="1" max="720" step="1" aria-label="Duration in minutes" value="' +
+          e.min +
+          '" onchange="tsSet(\'' +
+          e.id +
+          "',this.value)\"" +
+          off +
+          '><button aria-label="15 minutes more" onclick="tsSet(\'' +
+          e.id +
+          "'," +
+          (e.min + 15) +
+          ')"' +
+          off +
+          '>+</button><span class="ts-sub">' +
+          tsFmt(e.min) +
+          "</span></div>"
+        h +=
+          '<div class="ts-label">Evidence</div>' +
+          e.ev
+            .map(function (v) {
+              return (
+                '<div class="ts-ev"><span>' +
+                icon(v[0], 16) +
+                "</span><div>" +
+                esc(v[1]) +
+                "<small>" +
+                esc(v[2]) +
+                "</small></div></div>"
+              )
+            })
+            .join("")
+        return h
+      }
+      function timesheetView() {
+        var y = tsTab === "yesterday",
+          done = tsDone()
+        var h =
+          '<div class="topbar"><h1 class="ts-title">Timesheets</h1><div class="ts-tabs"><button class="' +
+          (y ? "ts-on" : "") +
+          '" onclick="tsShow(\'yesterday\')">Yesterday' +
+          (done ? "" : " · review") +
+          '</button><button class="' +
+          (y ? "" : "ts-on") +
+          '" onclick="tsShow(\'today\')">Today</button></div><span class="ts-grow"></span>'
+        if (y)
+          h += done
+            ? '<button class="btn ts-confirm" disabled>' + icon("check", 16) + " Confirmed</button>"
+            : '<button class="btn primary ts-confirm" onclick="tsConfirm()"' +
+              (tsChoice ? "" : ' disabled title="Resolve the gap first"') +
+              ">" +
+              icon("check", 16) +
+              " Confirm day</button>"
+        h += '</div><div class="ts-body"><div class="ts-main"><div class="ts-wrap">'
+        if (y) {
+          var s = tsSums(tsEntries),
+            open = tsChoice ? 0 : tsFind("gap").min
+          h +=
+            '<div class="ts-head"><div><div class="ts-sub">Tuesday, 8 December</div><div class="ts-total">' +
+            tsFmt(s.total) +
+            '</div></div><div class="ts-sub">' +
+            (open ? tsFmt(open) + " still needs your decision" : done ? "Day confirmed" : "Ready to confirm") +
+            "</div></div>" +
+            tsBreakdown(s, open) +
+            tsEntries
+              .map(function (e) {
+                return tsRow(e, true)
+              })
+              .join("") +
+            '<div class="ts-note' +
+            (done ? " ts-ok" : "") +
+            '">' +
+            icon(done ? "check" : "clock", 16) +
+            "<span>" +
+            (done
+              ? "You confirmed this day. Entries are locked."
+              : "Time comes from your own activity and meetings. Agent runtime is shown as evidence and never added automatically.") +
+            '</span></div></div></div><aside class="ts-side">' +
+            tsInspector() +
+            "</aside></div>"
+        } else {
+          var extra = (typeof tasks !== "undefined" ? tasks : [])
+            .filter(function (t) {
+              return t.logged > 0
+            })
+            .map(function (t) {
+              return { id: t.id, title: t.title, p: t.project, min: t.logged }
+            })
+          var all = tsSums(tsToday.concat(extra))
+          h +=
+            '<div class="ts-head"><div><div class="ts-sub">Wednesday, 9 December · as of 10:30</div><div class="ts-total">' +
+            tsFmt(all.total) +
+            '</div></div><div class="ts-sub">Review opens tomorrow</div></div>' +
+            tsBreakdown(all, 0) +
+            '<div class="ts-label">From your activity</div>' +
+            tsToday
+              .map(function (e) {
+                return tsRow(e, false)
+              })
+              .join("") +
+            '<div class="ts-label">From completed tasks</div>' +
+            (extra.length
+              ? extra
+                  .map(function (e) {
+                    return tsRow(e, false)
+                  })
+                  .join("")
+              : '<div class="ts-empty">Time you log when completing a task appears here.</div>') +
+            "</div></div></div>"
+        }
+        return h
+      }
+    </script>
+    <script>
+      let reportView
+      const statusView = () => ({ page, project, important: tasks.filter((t) => t.group === "Important").length })
+      window.prototypeDay = {
+        go,
+        filterBy,
+        settings,
+        projects,
+        status: statusView,
+        listen: (fn) => {
+          reportView = fn
+          return () => {
+            reportView = null
+          }
+        },
+        start: render
+      }
+    </script>
+  </body>
+</html>

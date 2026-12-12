@@ -54,3 +54,6 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   lefthook: false
+
+packages:
+  - docs/prototype
