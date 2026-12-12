@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client"
 import {
   PanelLeft,
   Columns2,
-  Maximize,
   Columns3,
   Plus,
   SlidersHorizontal,
@@ -34,7 +33,6 @@ import {
   useSidebar
 } from "~/components/ui/sidebar"
 import { IconButton } from "~/components/icon-button"
-import { ChoiceGroup } from "~/components/choice-group"
 import { Button } from "~/components/ui/button"
 import { Avatar, AvatarFallback } from "~/components/ui/avatar"
 import { TooltipProvider } from "~/components/ui/tooltip"
@@ -49,16 +47,12 @@ const sections = {
   Agents: Bot
 }
 const demo = window.prototypeDay
-const layouts = [
-  { value: "Split", label: "Split", icon: <Columns2 /> },
-  { value: "Focus", label: "Focus", icon: <Maximize /> },
-  { value: "Board", label: "Board", icon: <Columns3 /> }
-]
 
 function TaskHeader({ view }) {
+  const nextView = view.overview === "Board" ? "Split" : "Board"
   return (
     <header className="flex h-15 shrink-0 items-center gap-2 border-b px-3 sm:px-5">
-      <h1 className="mr-3 min-w-0 truncate text-xl font-semibold tracking-tight max-sm:mr-0 max-sm:text-base">
+      <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight max-sm:text-base">
         {view.project || view.agent || "Tasks"}
       </h1>
       {(view.project || view.agent) && (
@@ -66,13 +60,15 @@ function TaskHeader({ view }) {
           <X />
         </IconButton>
       )}
-      <ChoiceGroup label="Task layout" choices={layouts} value={view.layout} onChange={demo.switchLayout} />
       <div className="ml-auto flex items-center gap-1">
         <IconButton label="Find a task" onClick={demo.findTask}>
           <Search />
         </IconButton>
         <IconButton label="Filter tasks" onClick={demo.filterTasks}>
           <SlidersHorizontal />
+        </IconButton>
+        <IconButton label={`Switch to ${nextView}`} onClick={() => demo.switchLayout(nextView)}>
+          {nextView === "Board" ? <Columns3 /> : <Columns2 />}
         </IconButton>
         <Button aria-label="Add task" className="ml-1 max-sm:size-8 max-sm:px-0" onClick={demo.newTask}>
           <Plus />

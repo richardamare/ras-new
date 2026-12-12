@@ -1421,7 +1421,7 @@
       function settings() {
         modal(
           "Desktop prototype",
-          "<p>Wednesday, December 9 · 10:30 AM</p><p>All data is fictional. Actions stay in this window. Reload to restore the sample day.</p><p>Switch layouts with ← and →. Escape returns from Focus to your previous view. Use ⌘ K to find a task.</p>",
+          "<p>Wednesday, December 9 · 10:30 AM</p><p>All data is fictional. Actions stay in this window. Reload to restore the sample day.</p><p>Use the columns icon beside Add task to switch between Split and Board. Expand a task to focus on it. Escape returns to your previous view.</p><p>Use ← and → to cycle layouts and ⌘ K to find a task.</p>",
           "Reset day",
           () => location.reload()
         )
@@ -2955,7 +2955,7 @@
         page,
         project,
         agent,
-        layout,
+        overview: layout === "Focus" ? returnLayout : layout,
         important: tasks.filter((t) => t.group === "Important").length
       })
       window.prototypeDay = {
