@@ -785,37 +785,6 @@
           .directory .row {
             flex-wrap: wrap;
           }
-          #main .ts-body {
-            overflow: auto;
-            display: block;
-          }
-          #main .ts-side {
-            width: 100%;
-            border: 0;
-          }
-          #main .ts-main {
-            padding: 12px;
-          }
-          #main .ts-time {
-            width: 66px;
-            font-size: 11px;
-          }
-          #main .ts-row {
-            gap: 6px;
-            padding: 8px 4px;
-          }
-          #main .ts-tabs button {
-            font-size: 11px;
-            padding: 4px 6px;
-          }
-          #main .ts-title {
-            display: none;
-          }
-          #main .ts-confirm {
-            padding: 5px;
-            font-size: 12px;
-          }
-
           .back-link span,
           .tools .sep,
           .tools .crumb .pin {
@@ -1006,13 +975,13 @@
           "Important",
           "28m",
           "45 minutes need your input",
-          "I found 7h 15m of work on Tuesday. An agent ran during a 45-minute gap. What were you working on between 1:15 and 2 PM?",
+          "I found 6h 15m of work and 1h of personal time on Tuesday. An agent ran during a 45-minute gap. What were you working on between 1:15 and 2 PM?",
           [
             [
               "clock",
               "Tuesday’s activity",
               "7h 15m",
-              "Includes meetings, work sessions and project notes. Time spent waiting for an agent has been left out."
+              "Includes 6h 15m of work and 1h of personal time. Agent runtime and breaks are excluded."
             ],
             [
               "code",
@@ -1136,7 +1105,7 @@
           answer: "Confirmed for Thursday"
         }
       ]
-      let page = location.hash === "#calendar" ? "Calendar" : "Tasks",
+      let page = { "#calendar": "Calendar", "#timesheets": "Timesheets" }[location.hash] || "Tasks",
         selected = "review",
         tab = "All",
         peek = false,
@@ -1272,7 +1241,7 @@
             : page === "Calendar"
               ? calendarView()
               : page === "Timesheets"
-                ? timesheetView()
+                ? `<section class="ts-page">${timesheetView()}</section>`
                 : directory(page === "Projects")
         if ($(".feed")) $(".feed").scrollTop = top
         if (page === "Calendar") {
@@ -1465,14 +1434,16 @@
       }
 
       function finishSheet() {
+        if (sheetDone || tsDay !== 1 || tsReview.some((e) => !e.p)) return
         sheetDone = true
+        tsEditing = false
         const t = tasks.find((t) => t.id === "sheet")
         if (t.group === "Resolved") {
           render()
           return
         }
         t.group = "Resolved"
-        t.answer = `Confirmed ${tsFmt(tsSums(tsEntries).total)} · ${tsChoice}`
+        t.answer = `Confirmed ${tsFmt(tsSums(tsReview).work)} of work`
         render()
         toast("Tuesday confirmed")
       }
@@ -1509,9 +1480,7 @@
       function takeAction() {
         const t = current()
         if (t.id === "sheet") {
-          tsTab = "yesterday"
-          tsSel = "gap"
-          go("Timesheets")
+          tsShow(1)
           return
         }
         if (t.started) {
@@ -2537,7 +2506,7 @@
                 title: e.title,
                 start,
                 duration: (end - start) * 60,
-                history: true
+                history: e.id
               })
             }
           }
@@ -2575,7 +2544,7 @@
           ? `<button type="button" class="wk-event-link" onclick="openTask('${linked.id}')">${icon("tasks")}<span class="fill-space">${esc(linked.title)}</span>${icon("right")}</button>`
           : ""
         const history = e.history
-          ? `<button type="button" class="btn" onclick="endModal();tsTab='${day === 1 ? "yesterday" : "today"}';go('Timesheets')">${icon("clock")} View timesheet</button>`
+          ? `<button type="button" class="btn" onclick="endModal();tsShow(${day},'${e.history}')">${icon("clock")} View timesheet</button>`
           : ""
         modal(
           e.title,
@@ -2788,302 +2757,544 @@
     </script>
     <style>
       @scope (#app) {
-        .ts-body {
+        .ts-page {
+          display: flex;
+          flex-direction: column;
           flex: 1;
           min-height: 0;
-          display: flex;
-          border-top: 1px solid var(--line);
-          color: var(--ink);
-          font-size: 14px;
-        }
-        .ts-main {
-          flex: 1;
-          min-width: 0;
-          overflow: auto;
-          padding: 20px 24px;
-        }
-        .ts-side {
-          width: clamp(250px, 30%, 360px);
-          flex: none;
-          overflow: auto;
-          border-left: 1px solid var(--line);
-          padding: 20px;
-          background: var(--background);
-        }
-        .ts-wrap {
-          max-width: 780px;
-          margin: 0 auto;
-        }
-        .ts-title {
-          font-size: 17px;
-          font-weight: 600;
-          margin: 0;
-          white-space: nowrap;
-        }
-        .ts-grow {
-          flex: 1;
-        }
-        .ts-tabs {
-          display: flex;
-          gap: 2px;
-          padding: 2px;
-          background: #f1f2ee;
-          border-radius: 8px;
-        }
-        .ts-tabs button {
-          font: inherit;
+          container-type: inline-size;
           font-size: 13px;
-          border: 0;
-          background: none;
-          color: var(--muted);
-          padding: 4px 12px;
-          border-radius: 6px;
-          cursor: pointer;
-          white-space: nowrap;
+          font-variant-numeric: tabular-nums;
+          background: var(--card);
         }
-        .ts-tabs button.ts-on {
-          background: #fff;
-          color: var(--ink);
-          box-shadow: 0 1px 3px #0001;
+        .ts-page .topbar {
+          height: 60px;
+          border-bottom: 1px solid var(--line);
+          background: var(--background);
+          gap: 8px;
+          padding: 0 20px;
+        }
+        .ts-page .btn {
+          min-height: 32px;
+          padding: 6px 11px;
+          gap: 7px;
+          border-radius: var(--radius);
+          font-weight: 500;
+          line-height: 1.35;
+        }
+        .ts-page .topbar h1 {
+          font-size: 20px;
+          margin-right: 10px;
+        }
+        .ts-page .iconbtn {
+          width: 26px;
+          height: 28px;
+        }
+        .ts-page .btn:disabled {
+          opacity: 0.55;
+        }
+        .ts-body {
+          min-height: 0;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 398px);
+          flex: 1;
+        }
+        .ts-main,
+        .ts-report {
+          padding: 24px clamp(18px, 2.1vw, 38px);
+          overflow: auto;
+          scrollbar-width: thin;
+        }
+        .ts-inner {
+          max-width: 980px;
+          margin: auto;
+        }
+        .ts-date {
+          font-size: 14px;
+          font-weight: 550;
+          white-space: nowrap;
+          letter-spacing: -0.25px;
+        }
+        .ts-state {
+          color: var(--primary);
+          font-size: 12px;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+        }
+        .ts-muted {
+          font-size: 12px;
+          color: var(--muted);
         }
         .ts-head {
           display: flex;
-          align-items: flex-end;
+          align-items: center;
           justify-content: space-between;
-          gap: 12px;
+          margin-bottom: 16px;
           flex-wrap: wrap;
-          margin-bottom: 14px;
+          gap: 8px;
         }
         .ts-total {
-          font-size: 30px;
           font-weight: 600;
-          letter-spacing: -0.02em;
-          font-variant-numeric: tabular-nums;
-          line-height: 1.15;
+          letter-spacing: -1.35px;
+          font-size: 32px;
+          line-height: 1.2;
         }
-        .ts-sub {
+        .ts-total small {
+          font-size: 14px;
+          letter-spacing: -0.25px;
+          font-weight: 450;
+        }
+        .ts-goal {
+          font-size: 12px;
           color: var(--muted);
-          font-size: 13px;
+          margin-top: 5px;
         }
-        .ts-bar {
-          display: flex;
-          height: 6px;
-          gap: 2px;
-          border-radius: 4px;
-          overflow: hidden;
-          margin-bottom: 8px;
+        .ts-page .ts-review {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          border-radius: 18px;
+          background: #fff3d8;
+          color: #8a5006;
+          font-size: 12px;
+          font-weight: 550;
+          padding: 6px 10px;
         }
-        .ts-legend {
+        .ts-key {
           display: flex;
-          gap: 16px;
+          gap: 14px;
           flex-wrap: wrap;
-          margin-bottom: 18px;
-          font-size: 13px;
+          margin: 15px 0 24px;
           color: var(--muted);
+          font-size: 12px;
         }
-        .ts-legend b {
-          font-weight: 500;
-          color: var(--ink);
+        .ts-key span,
+        .ts-project {
+          display: inline-flex;
+          gap: 6px;
+          align-items: center;
+          white-space: nowrap;
         }
         .ts-dot {
           display: inline-block;
-          width: 8px;
-          height: 8px;
+          width: 9px;
+          height: 9px;
           border-radius: 3px;
-          margin-right: 6px;
-        }
-        .ts-Atlas {
-          background: #a9bd92;
-        }
-        .ts-Studio {
-          background: #b7bfd8;
-        }
-        .ts-Personal {
-          background: #e3c9a4;
-        }
-        .ts-Break {
-          background: #dcddd8;
-        }
-        .ts-gapfill {
-          background: repeating-linear-gradient(135deg, #e6c87a 0 3px, #f7ecd0 3px 6px);
-        }
-        .ts-row {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          width: 100%;
-          text-align: left;
-          font: inherit;
-          color: inherit;
-          background: #fff;
-          border: 0;
-          border-bottom: 1px solid var(--line);
-          padding: 11px 10px;
-          cursor: pointer;
-        }
-        .ts-row:hover {
-          background: #f8f9f6;
-        }
-        .ts-row.ts-sel {
-          background: var(--sel);
-          box-shadow: inset 2px 0 var(--primary);
-        }
-        .ts-time {
-          width: 92px;
+          background: var(--tone);
           flex: none;
+        }
+        .ts-key b {
+          font-weight: 500;
+          color: var(--ink);
+        }
+        .ts-axis {
+          position: relative;
+          height: 16px;
+          font-size: 10px;
           color: var(--muted);
-          font-size: 12.5px;
-          font-variant-numeric: tabular-nums;
+          margin-bottom: 4px;
         }
-        .ts-stripe {
-          width: 4px;
-          align-self: stretch;
-          border-radius: 3px;
-          flex: none;
+        .ts-axis span {
+          position: absolute;
+          transform: translateX(-50%);
         }
-        .ts-what {
-          flex: 1;
+        .ts-axis span:first-child {
+          transform: none;
+        }
+        .ts-axis span:last-child {
+          transform: translateX(-100%);
+        }
+        .ts-track {
+          height: 34px;
+          display: flex;
+          gap: 2px;
+        }
+        .ts-segment {
+          flex: var(--part);
           min-width: 0;
-        }
-        .ts-what div {
-          white-space: nowrap;
+          background: var(--tint);
+          border-radius: 4px;
           overflow: hidden;
           text-overflow: ellipsis;
-        }
-        .ts-dur {
-          font-variant-numeric: tabular-nums;
           white-space: nowrap;
-        }
-        .ts-row.ts-gap {
-          background: #fdf9ed;
-          border: 1px dashed #d9bc6c;
-          border-radius: 8px;
-          margin: 6px 0;
-        }
-        .ts-row.ts-gap.ts-sel {
-          box-shadow: 0 0 0 2px #e6c87a66;
-        }
-        .ts-row.ts-break {
-          color: var(--muted);
-        }
-        .ts-note {
-          display: flex;
-          gap: 10px;
-          align-items: flex-start;
-          padding: 11px 12px;
-          border-radius: 8px;
-          background: #f3f4f0;
-          font-size: 13px;
-          color: var(--muted);
-          margin-top: 16px;
-          line-height: 1.45;
-        }
-        .ts-note.ts-ok {
-          background: #eef3e8;
-          color: #43572f;
-        }
-        .ts-side h3 {
-          font-size: 15px;
-          margin: 4px 0 2px;
-          font-weight: 600;
-        }
-        .ts-label {
+          color: var(--text);
           font-size: 11px;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          color: var(--muted);
-          margin: 20px 0 8px;
+          font-weight: 550;
+          text-align: center;
         }
-        .ts-choices {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
+        .ts-page .ts-segment:hover,
+        .ts-segment[aria-pressed="true"] {
+          background: var(--tint);
+          outline: 1.5px solid var(--tone);
+          outline-offset: -1px;
+        }
+        .ts-page .ts-segment.unknown {
+          background: repeating-linear-gradient(130deg, #ffe4a3 0 4px, #fff3d5 4px 8px);
+          color: #774407;
+        }
+        .ts-parallel {
+          position: relative;
+          height: 9px;
+          margin-top: 3px;
+        }
+        .ts-runtime {
+          position: absolute;
+          height: 6px;
+          border-radius: 3px;
+          background: repeating-linear-gradient(125deg, #8091ad 0 3px, #c0cce0 3px 6px);
+        }
+        .ts-agent-note {
+          font-size: 11px;
+          margin-top: 3px;
+          display: flex;
           gap: 6px;
+          align-items: center;
+          color: var(--muted);
         }
-        .ts-choice {
-          font: inherit;
-          font-size: 13px;
+        .ts-columns,
+        .ts-row {
+          display: grid;
+          grid-template-columns: 104px minmax(0, 1fr) 100px 64px;
+          gap: 10px;
+          align-items: center;
+          width: 100%;
           text-align: left;
-          color: inherit;
-          border: 1px solid var(--line);
-          background: #fff;
-          border-radius: 7px;
-          padding: 8px 10px;
-          cursor: pointer;
+          padding: 0 12px;
         }
-        .ts-choice.ts-on {
-          border-color: var(--primary);
-          background: var(--sel);
+        .ts-columns {
+          font-size: 11px;
+          color: var(--muted);
+          font-weight: 500;
+          padding-block: 9px;
+          border-bottom: 1px solid var(--line);
+        }
+        .ts-row {
+          border-bottom: 1px solid var(--line);
+          min-height: 54px;
+          padding-block: 10px;
+        }
+        .ts-row .ts-time {
+          font-size: 12px;
+          color: var(--muted);
+        }
+        .ts-name {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          min-width: 0;
           font-weight: 500;
         }
-        .ts-choice:disabled,
-        .ts-step button:disabled,
-        .ts-step input:disabled {
-          cursor: default;
-          opacity: 0.55;
+        .ts-name svg {
+          color: var(--muted);
+        }
+        .ts-project {
+          font-size: 12px;
+          color: var(--muted);
+        }
+        .ts-dur {
+          text-align: right;
+          white-space: nowrap;
+        }
+        .ts-row[aria-pressed="true"],
+        .ts-page .ts-row[aria-pressed="true"]:hover {
+          border-radius: 6px;
+          background: var(--sel);
+          outline: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+          outline-offset: -1px;
+          border-color: transparent;
+        }
+        .ts-row.unknown {
+          background: #fffbf0;
+          color: #814800;
+        }
+        .ts-page .ts-row.unknown[aria-pressed="true"],
+        .ts-page .ts-row.unknown:hover {
+          background: #fff5da;
+          outline-color: #e5ba67;
+        }
+        .ts-row.unknown .ts-time,
+        .ts-row.unknown .ts-project,
+        .ts-row.unknown svg {
+          color: inherit;
+        }
+        .ts-side {
+          min-height: 0;
+          overflow: auto;
+          background: var(--background);
+          border-left: 1px solid var(--line);
+          padding: 24px 21px;
+          scrollbar-width: thin;
+        }
+        .ts-side h2 {
+          margin: 10px 0 7px;
+          font-size: 18px;
+          line-height: 1.35;
+          overflow-wrap: anywhere;
+        }
+        .ts-side p {
+          color: var(--muted);
+          font-size: 12px;
+          line-height: 1.65;
+        }
+        .ts-form {
+          display: grid;
+          gap: 12px;
+          margin: 20px 0 0;
+        }
+        .ts-form label {
+          font-size: 12px;
+          display: grid;
+          gap: 5px;
+          font-weight: 500;
+        }
+        .ts-form select,
+        .ts-form input,
+        .ts-step {
+          min-width: 0;
+          width: 100%;
+          border-radius: 5px;
+          border: 1px solid #d6dce5;
+          line-height: 1.3;
+          background: white;
+          height: 35px;
+          font-size: 13px;
+          font-weight: 400;
+          padding: 0 9px;
+        }
+        .ts-form :is(select, input):focus,
+        .ts-step:focus-within {
+          border-color: var(--primary);
         }
         .ts-step {
           display: flex;
           align-items: center;
-          gap: 6px;
+          padding: 0 4px;
+          width: 118px;
+        }
+        .ts-step input,
+        .ts-step input:focus {
+          border: 0;
+          padding: 0;
+          text-align: center;
+          height: 30px;
+          appearance: textfield;
+          -moz-appearance: textfield;
+        }
+        .ts-step input::-webkit-inner-spin-button {
+          appearance: none;
         }
         .ts-step button {
-          text-align: center;
-          font: inherit;
           width: 30px;
-          height: 30px;
-          border: 1px solid var(--line);
-          background: #fff;
-          border-radius: 7px;
-          cursor: pointer;
-          color: inherit;
-        }
-        .ts-step input {
-          font: inherit;
-          width: 64px;
-          height: 30px;
-          box-sizing: border-box;
+          font-size: 17px;
+          border-radius: 4px;
           text-align: center;
-          border: 1px solid var(--line);
-          border-radius: 7px;
-          color: inherit;
-          background: #fff;
+          flex: none;
+        }
+        .ts-save {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .ts-save button {
+          flex: 1;
+        }
+        .ts-help {
+          margin-top: 6px;
+          min-height: 18px;
+          display: block;
+          font-size: 11px;
+          color: var(--muted);
+        }
+        .ts-evidence {
+          margin-top: 20px;
+          border-top: 1px solid var(--line);
+          padding-top: 16px;
+        }
+        .ts-evidence h3 {
+          font-size: 13px;
+          margin: 0 0 5px;
         }
         .ts-ev {
           display: flex;
+          align-items: flex-start;
           gap: 10px;
           padding: 10px 0;
-          border-bottom: 1px solid var(--line);
+          line-height: 1.5;
+          font-size: 12px;
         }
         .ts-ev > span {
-          color: var(--muted);
+          display: flex;
+          align-items: center;
+          justify-content: center;
           flex: none;
-        }
-        .ts-ev div {
-          min-width: 0;
-          font-size: 13px;
-          line-height: 1.45;
+          width: 26px;
+          height: 26px;
+          background: var(--secondary);
+          border-radius: 6px;
+          color: var(--muted);
         }
         .ts-ev small {
           display: block;
-          color: var(--muted);
+          font-size: 11.5px;
+          margin-top: 3px;
+        }
+        .ts-success {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-weight: 500;
+          color: var(--success);
+        }
+        .ts-page .ts-back {
+          display: none;
+        }
+        .ts-report {
+          flex: 1;
+        }
+        .ts-table {
+          overflow: auto;
+          margin: 26px 0 12px;
+        }
+        .ts-table table {
+          border-collapse: collapse;
           font-size: 12px;
+          width: 100%;
+          white-space: nowrap;
         }
-        .ts-confirm:disabled {
-          opacity: 0.45;
-          cursor: default;
-        }
-        .ts-empty {
-          padding: 18px 10px;
-          color: var(--muted);
+        .ts-table th,
+        .ts-table td {
+          text-align: right;
+          padding: 14px 9px;
           border-bottom: 1px solid var(--line);
+        }
+        .ts-table th {
+          color: var(--muted);
+          font-weight: 500;
+        }
+        .ts-table th:first-child,
+        .ts-table td:first-child {
+          text-align: left;
+        }
+        .ts-table tr.total td {
+          font-weight: 600;
+          background: var(--secondary);
+        }
+        .ts-table tr.excluded {
+          color: var(--muted);
+        }
+        .ts-table button {
+          color: var(--primary);
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .ts-table td:last-child {
+          font-weight: 600;
+        }
+        @container (max-width:980px) {
+          .ts-columns,
+          .ts-row {
+            grid-template-columns: 85px minmax(0, 1fr) 59px;
+            gap: 7px;
+            padding-inline: 8px;
+          }
+          .ts-row .ts-project,
+          .ts-columns span:nth-child(3) {
+            display: none;
+          }
+          .ts-side {
+            padding: 18px 15px;
+          }
+          .ts-body {
+            grid-template-columns: minmax(0, 1fr) 278px;
+          }
+          .ts-main {
+            padding: 18px 14px;
+          }
+          .ts-name {
+            gap: 5px;
+            font-size: 12px;
+          }
+          .ts-row .ts-time {
+            font-size: 11px;
+          }
+          .ts-page .topbar {
+            padding: 0 12px;
+            gap: 4px;
+          }
+          .ts-page .topbar h1 {
+            font-size: 17px;
+            margin-right: 5px;
+          }
+          .ts-date {
+            font-size: 13px;
+          }
+          .ts-key {
+            gap: 6px 10px;
+            margin-bottom: 14px;
+          }
+          .ts-head {
+            margin-bottom: 12px;
+          }
+          .ts-row {
+            min-height: 48px;
+          }
+        }
+        @container (max-width:680px) {
+          .ts-body {
+            display: flex;
+            flex-direction: column;
+          }
+          .ts-side {
+            display: none;
+          }
+          .ts-body.editing .ts-main {
+            display: none;
+          }
+          .ts-body.editing .ts-side {
+            display: block;
+            border: 0;
+            flex: 1;
+          }
+          .ts-page .ts-back {
+            display: flex;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 12px;
+          }
+          .ts-page .topbar {
+            flex-wrap: wrap;
+            height: auto;
+            min-height: 54px;
+            padding-block: 8px;
+          }
+          .ts-page .topbar h1 {
+            display: none;
+          }
+          .ts-page .btn {
+            font-size: 12px;
+            padding: 5px 8px;
+          }
+          .ts-page .topbar .ts-short {
+            display: none;
+          }
+          .ts-page .ts-review {
+            font-size: 11px;
+          }
+          .ts-total {
+            font-size: 26px;
+          }
+          .ts-name svg {
+            display: none;
+          }
+          .ts-body .ts-main {
+            overflow: auto;
+          }
         }
       }
     </style>
     <script>
-      var tsTab = "yesterday",
-        tsSel = "gap",
-        tsChoice = null
-      var tsEntries = [
+      const tsEntries = [
         {
           id: "a",
           time: "09:00–09:30",
@@ -3129,9 +3340,9 @@
           title: "Unassigned time",
           min: 45,
           ev: [
-            ["arrow", "Thread: Migrate the settings screen", "You started an agent at 13:15 and replied at 14:00"],
-            ["clock", "Agent ran 13:15–13:52 · 37m", "Runtime only. It is never counted as your time."],
-            ["close", "No input on this computer", "13:18–13:57 · calendar is empty"]
+            ["chat", "Settings migration · thread", "You sent a request at 13:15. Your next message was at 14:00."],
+            ["code", "Agent session · 37m", "13:15–13:52 · background activity, excluded from work hours."],
+            ["calendar", "No meeting scheduled", "Your calendar was free from 13:15 to 14:00."]
           ]
         },
         {
@@ -3154,277 +3365,293 @@
           ev: [["pencil", "Notes · session", "16:48–17:44 · active input"]]
         }
       ]
-      var tsToday = [
-        { time: "09:00–09:30", p: "Studio", title: "Daily stand-up", min: 30 },
-        { time: "09:30–10:30", p: "Atlas", title: "Onboarding flow · in progress", min: 60 }
+      const tsToday = [
+        { id: "todayMeeting", time: "09:00–09:30", p: "Studio", title: "Daily stand-up", min: 30 },
+        {
+          id: "todayFlow",
+          time: "09:30–10:30",
+          p: "Atlas",
+          title: "Onboarding flow · in progress",
+          min: 60,
+          ev: [["chat", "Onboarding flow", "Five messages from you between 09:30 and 10:30."]]
+        }
       ]
-      function tsDone() {
-        return typeof sheetDone !== "undefined" && sheetDone
-      }
       function tsFmt(m) {
         var h = Math.floor(m / 60),
           r = m % 60
         return h ? h + "h" + (r ? " " + r + "m" : "") : r + "m"
       }
-      function tsProject(e) {
-        return e.id === "gap" ? tsChoice : e.p
-      }
-      function tsColor(p) {
-        return ["Atlas", "Studio", "Personal", "Break"].indexOf(p) > -1 ? "ts-" + p : "ts-Break"
-      }
-      function tsFind(id) {
-        return tsEntries.filter(function (e) {
-          return e.id === id
-        })[0]
+
+      const tsMonday = [
+        { id: "m1", p: "Studio", time: "09:00–09:30", min: 30, title: "Daily stand-up" },
+        { id: "m2", p: "Atlas", time: "10:00–11:30", min: 90, title: "Design review" },
+        { id: "m3", p: "Personal", time: "12:00–12:45", min: 45, title: "Lunch with Sam" },
+        { id: "m4", p: "Studio", time: "13:00–14:00", min: 60, title: "Weekly planning" },
+        { id: "m5", p: "Atlas", time: "15:30–16:45", min: 75, title: "Research notes" }
+      ]
+      const tsReview = [...tsEntries]
+      const tsHistory = []
+      let tsDay = 1,
+        tsSel = "gap",
+        tsWeek = false,
+        tsEditing = false
+      const tsColors = { Break: "#a3adbd", Unknown: "#d28c12" }
+      const tsTone = (p) => calendars[p]?.tone || tsColors[p || "Unknown"]
+      const tsDot = (p) => `<i class="ts-dot" style="--tone:${tsTone(p)}"></i>`
+      const tsMinutes = (time) => Math.round(parseHour(time) * 60)
+      const tsStart = (e) => tsMinutes(e.time.split("–")[0])
+      const tsClock = (min) => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0")
+      function tsList(day) {
+        if (day === 0) return tsMonday
+        if (day === 1) return tsReview
+        if (day !== 2) return []
+        return tsToday.concat(
+          tasks
+            .filter((t) => t.logged > 0)
+            .map((t) => ({
+              id: t.id,
+              title: t.title,
+              p: t.project,
+              min: t.logged,
+              ev: [["tasks", "Completed task", `You logged ${tsFmt(t.logged)} when you finished this task.`]]
+            }))
+        )
       }
       function tsSums(list) {
-        var s = { total: 0, by: {} }
-        list.forEach(function (e) {
-          var p = tsProject(e)
-          if (!p) return
-          s.by[p] = (s.by[p] || 0) + e.min
-          if (p !== "Break") s.total += e.min
-        })
-        return s
+        const totals = { Atlas: 0, Studio: 0, Personal: 0, Break: 0, Unknown: 0 }
+        for (const e of list) totals[e.p || "Unknown"] += e.min
+        totals.work = totals.Atlas + totals.Studio
+        return totals
       }
-      function tsRender() {
-        var a = document.querySelector(".ts-main"),
-          b = document.querySelector(".ts-side"),
-          y = a ? a.scrollTop : 0,
-          z = b ? b.scrollTop : 0
-        render()
-        a = document.querySelector(".ts-main")
-        b = document.querySelector(".ts-side")
-        if (a) a.scrollTop = y
-        if (b) b.scrollTop = z
-      }
-      function tsShow(tab) {
-        tsTab = tab
-        tsRender()
+      function tsShow(day, id) {
+        tsDay = day
+        tsWeek = false
+        const list = tsList(day)
+        tsSel = id || list.find((e) => !e.p)?.id || list[0]?.id
+        tsEditing = Boolean(id)
+        go("Timesheets")
       }
       function tsSelect(id) {
+        const pos = $(".ts-main").scrollTop
         tsSel = id
-        tsRender()
+        tsEditing = true
+        render()
+        $(".ts-main").scrollTop = pos
       }
-      function tsChoose(p) {
-        if (tsDone()) return
-        tsChoice = p
-        tsRender()
+      function tsPrompt() {
+        const t = tasks.find((t) => t.id === "sheet")
+        if (t.group === "Resolved") return
+        const totals = tsSums(tsReview)
+        const gap = tsReview.find((e) => !e.p)
+        t.hint = gap ? `${tsFmt(totals.Unknown)} to review` : "Ready to confirm"
+        t.body =
+          `Tuesday has ${tsFmt(totals.work)} of work and ${tsFmt(totals.Personal)} of personal time. ` +
+          (gap
+            ? `Check the unassigned time at ${gap.time}.`
+            : "All time is accounted for. Review the entries and confirm the day.")
+        t.steps[1] = gap ? "Check the unassigned time" : "Confirm Tuesday’s timesheet"
       }
-      function tsSet(id, v) {
-        if (tsDone()) return
-        var n = parseInt(v, 10)
-        if (!isNaN(n)) tsFind(id).min = Math.max(1, Math.min(720, n))
-        tsRender()
+      function tsEdit(form, asBreak = false) {
+        if (sheetDone || tsDay !== 1) return
+        const index = tsReview.findIndex((e) => e.id === tsSel)
+        const e = tsReview[index]
+        const minutes = Number(form.elements.minutes.value)
+        const p = asBreak ? "Break" : form.elements.project.value
+        if (!p || !Number.isInteger(minutes) || minutes <= 0 || minutes > e.min) return form.reportValidity()
+        const start = tsStart(e),
+          end = start + minutes
+        const label = form.elements.title.value.trim()
+        const title = p === "Break" ? "Break" : label || (p === "Personal" ? "Personal time" : "Work session")
+        const updated = { ...e, time: `${tsClock(start)}–${tsClock(end)}`, min: minutes, title, p }
+        const change = [updated]
+        if (minutes < e.min) {
+          change.push({
+            ...e,
+            id: `part-${end}`,
+            p: null,
+            title: "Unassigned time",
+            time: `${tsClock(end)}–${tsClock(start + e.min)}`,
+            min: e.min - minutes
+          })
+        }
+        tsHistory.push({ list: [...tsReview], selected: tsSel })
+        tsReview.splice(index, 1, ...change)
+        tsPrompt()
+        const next = change[1] || tsReview.find((entry) => !entry.p)
+        tsSel = next?.id || e.id
+        tsEditing = Boolean(next)
+        render()
+        $(".ts-row.ts-sel")?.scrollIntoView({ block: "nearest" })
       }
-      function tsConfirm() {
-        if (tsChoice && !tsDone()) finishSheet()
+      function tsUndo() {
+        if (sheetDone || !tsHistory.length) return
+        const prev = tsHistory.pop()
+        tsReview.splice(0, tsReview.length, ...prev.list)
+        tsPrompt()
+        tsSelect(prev.selected)
       }
-      function tsBreakdown(s, open) {
-        var names = Object.keys(s.by).filter(function (p) {
-          return s.by[p] > 0
-        })
-        return (
-          '<div class="ts-bar">' +
-          names
-            .map(function (p) {
-              return '<i class="' + tsColor(p) + '" style="flex:' + s.by[p] + '"></i>'
-            })
-            .join("") +
-          (open ? '<i class="ts-gapfill" style="flex:' + open + '"></i>' : "") +
-          '</div><div class="ts-legend">' +
-          names
-            .map(function (p) {
-              return (
-                '<span><i class="ts-dot ' + tsColor(p) + '"></i>' + esc(p) + " <b>" + tsFmt(s.by[p]) + "</b></span>"
+      function tsDuration(form, delta = 0) {
+        const field = form.elements.minutes
+        const max = Number(field.max)
+        const value = Math.min(max, Math.max(1, Math.round(Number(field.value)) + delta))
+        field.value = value
+        const e = tsReview.find((e) => e.id === tsSel)
+        const range = `${e.time.slice(0, 5)}–${tsClock(tsStart(e) + value)}`
+        form.querySelector("output").textContent = range
+        form.querySelector(".ts-help").textContent =
+          value < max ? `${tsFmt(max - value)} left to review` : "Entire interval"
+        form.querySelector(".ts-less").disabled = value === 1
+        form.querySelector(".ts-more").disabled = value === max
+      }
+      function tsTimeline(list) {
+        const timed = list.filter((e) => e.time)
+        const start = tsStart(timed[0]),
+          end = tsStart(timed.at(-1)) + timed.at(-1).min
+        const bars = timed
+          .map((e, i) => {
+            const previous = timed[i - 1]
+            const gap = previous ? tsStart(e) - tsStart(previous) - previous.min : 0
+            const style = calendars[e.p]
+              ? calendarColors(e.p)
+              : `--tone:${tsTone(e.p)};--tint:var(--secondary);--text:var(--muted)`
+            const label = esc(`${e.time} · ${e.title} · ${tsFmt(e.min)}`)
+            return `${gap ? `<span style="flex:${gap}"></span>` : ""}<button class="ts-segment ${e.p ? "" : "unknown"}" aria-label="${label}" aria-pressed="${tsSel === e.id}" title="${label}" style="--part:${e.min};${style}" onclick="tsSelect('${e.id}')">${e.min / (end - start) > 0.16 ? esc(e.p || "Review") : ""}</button>`
+          })
+          .join("")
+        const ticks = [start]
+        const every = end - start > 240 ? 120 : 30
+        for (let time = start + every; time < end - every / 2; time += every) ticks.push(time)
+        ticks.push(end)
+        const marks = ticks
+          .map((min) => `<span style="left:${(100 * (min - start)) / (end - start)}%">${tsClock(min)}</span>`)
+          .join("")
+        const runtime =
+          tsDay === 1
+            ? `<div class="ts-parallel"><span class="ts-runtime" style="left:${((795 - start) * 100) / (end - start)}%;width:${(37 * 100) / (end - start)}%"></span></div>
+ <div class="ts-agent-note">${icon("code", 14)}Agent ran from 13:15 to 13:52 · 37m excluded</div>`
+            : ""
+        return `<div class="ts-axis">${marks}</div><div class="ts-track">${bars}</div>${runtime}`
+      }
+      function tsRow(e) {
+        const p = e.p
+        const kind = !p ? "clock" : p === "Break" ? "clock" : e.ev?.[0]?.[0] || "calendar"
+        return `<button class="ts-row ${tsSel === e.id ? "ts-sel" : ""} ${!p ? "unknown" : ""}" aria-pressed="${tsSel === e.id}" data-id="${e.id}" onclick="tsSelect('${e.id}')">
+ <span class="ts-time">${e.time || "Logged"}</span><span class="ts-name">${icon(kind, 15)}<span class="ell">${esc(e.title)}</span></span>
+ <span class="ts-project">${tsDot(p)}${p || "Review"}</span><span class="ts-dur">${tsFmt(e.min)}</span></button>`
+      }
+      function tsInspector(e) {
+        const editable = tsDay === 1 && !sheetDone
+        const prompt = e.p ? e.title : "What were you working on?"
+        const copy = e.p
+          ? `${e.p} · ${tsFmt(e.min)}`
+          : e.id === "gap"
+            ? "An agent was running. Only count the time you spent working."
+            : "Assign the remaining minutes or mark them as a break."
+        const sources = e.ev || [["calendar", e.title, `${e.time} · Calendar`]]
+        return `<aside class="ts-side">
+ <button class="ts-back" onclick="tsEditing=false;render()">${icon("left", 15)} Back to day</button>
+ <div class="ts-muted">${e.time || "Completed task"}${e.p ? "" : " · " + tsFmt(e.min)}</div>
+ <h2>${esc(prompt)}</h2><p>${esc(copy)}</p>
+ ${
+   editable
+     ? `<form class="ts-form" onsubmit="event.preventDefault();tsEdit(this)">
+ <label>Project<select required name="project">
+ <option value="">Choose a project</option>${options(
+   Object.keys(projects)
+     .concat("Break")
+     .map((p) => [p, p]),
+   e.p
+ )}</select></label>
+ <label>Activity<input name="title" maxlength="100" placeholder="What did you do?" value="${esc(e.p && e.p !== "Break" ? e.title : "")}"></label>
+ <div><div class="row"><div class="fill-space"><label for="amount">Minutes</label><div class="ts-step">
+ <button type="button" class="ts-less" aria-label="15 minutes less" onclick="tsDuration(this.form,-15)">−</button>
+ <input id="amount" name="minutes" type="number" step="1" min="1" max="${e.min}" value="${e.min}" required onchange="tsDuration(this.form)">
+ <button type="button" class="ts-more" aria-label="15 minutes more" disabled onclick="tsDuration(this.form,15)">+</button>
+ </div></div><output class="ts-muted">${e.time}</output></div><span class="ts-help">Entire interval</span></div>
+ <div class="ts-save"><button class="btn primary">${e.p ? "Save changes" : "Assign time"}</button>
+ ${e.p === "Break" ? "" : `<button class="btn" type="button" onclick="tsEdit(this.form,true)">Mark as break</button>`}</div></form>`
+     : ""
+ }
+ <div class="ts-evidence"><h3>Evidence</h3>${sources.map(([type, title, detail]) => `<div class="ts-ev"><span>${icon(type, 15)}</span><div><b>${esc(title)}</b><small>${esc(detail)}</small></div></div>`).join("")}</div>
+ </aside>`
+      }
+      function tsWeekReport() {
+        const totals = Array.from({ length: 7 }, (_, i) => tsSums(tsList(i)))
+        const days = totals.map((_, i) => wk.fmtDate(i, { weekday: "short", day: "numeric" }))
+        const lines = ["Atlas", "Studio", "work", "Personal", "Break", "Unknown"]
+        const names = { work: "Work total", Unknown: "Needs review" }
+        const rows = lines
+          .map((key) => {
+            const name = names[key] || key
+            const sum = totals.reduce((n, t) => n + t[key], 0)
+            return `<tr class="${key === "work" ? "total" : key === "Break" || key === "Personal" ? "excluded" : ""}"><td>${key === "work" ? name : `<span class="ts-project">${tsDot(key)}${name}</span>`}</td>${totals.map((t) => `<td>${t[key] ? tsFmt(t[key]) : "–"}</td>`).join("")}<td>${tsFmt(sum)}</td></tr>`
+          })
+          .join("")
+        return `<div class="topbar"><h1>Timesheets</h1><button class="btn" onclick="tsWeek=false;render()">${icon("left", 15)}Back to day</button><span class="fill-space"></span><button class="btn" onclick="tsCopy()">Copy work hours</button></div>
+ <div class="ts-report"><div class="ts-inner"><h2>December 7–13, 2026</h2><p class="ts-muted">Work by project · ${sheetDone ? "Monday and Tuesday confirmed" : "Tuesday awaiting review"} · Wednesday in progress</p>
+ <div class="ts-table"><table><thead><tr><th>Project</th>${days.map((d, i) => `<th>${i <= 2 ? `<button onclick="tsShow(${i})">${d}</button>` : d}</th>`).join("")}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="ts-muted">Work totals include drafts. Personal time, breaks and unassigned intervals are excluded. Select a recorded day to open its entries.</p></div></div>`
+      }
+      async function tsCopy() {
+        const lines = [["Date", "Project", "Activity", "Minutes", "Status"]]
+        for (const day of [0, 1, 2]) {
+          for (const e of tsList(day)) {
+            if (e.p === "Atlas" || e.p === "Studio")
+              lines.push([
+                dateLabel(day),
+                e.p,
+                e.title,
+                e.min,
+                day === 0 || (day === 1 && sheetDone) ? "Confirmed" : "Draft"
+              ])
+          }
+        }
+        const text = lines
+          .map((row) =>
+            row
+              .map((v) =>
+                String(v)
+                  .replace(/[\t\r\n]/g, " ")
+                  .replace(/^[=+@-]/, "'$&")
               )
-            })
-            .join("") +
-          (open ? '<span><i class="ts-dot ts-gapfill"></i>Unresolved <b>' + tsFmt(open) + "</b></span>" : "") +
-          "</div>"
-        )
-      }
-      function tsRow(e, click) {
-        var p = tsProject(e),
-          gap = !p,
-          tag = click ? "button" : "div"
-        return (
-          "<" +
-          tag +
-          ' class="ts-row' +
-          (gap ? " ts-gap" : "") +
-          (p === "Break" ? " ts-break" : "") +
-          (click && tsSel === e.id ? " ts-sel" : "") +
-          '"' +
-          (click
-            ? " onclick=\"tsSelect('" + e.id + '\')" aria-pressed="' + (tsSel === e.id) + '"'
-            : ' style="cursor:default"') +
-          '><span class="ts-time">' +
-          esc(e.time || "Completed") +
-          '</span><span class="ts-stripe ' +
-          (gap ? "ts-gapfill" : tsColor(p)) +
-          '"></span><span class="ts-what"><div>' +
-          esc(e.id === "gap" && p ? (p === "Break" ? "Break" : "Added by you") : e.title) +
-          '</div><div class="ts-sub">' +
-          esc(p || "Choose a project or break") +
-          '</div></span><span class="ts-dur">' +
-          tsFmt(e.min) +
-          "</span></" +
-          tag +
-          ">"
-        )
-      }
-      function tsInspector() {
-        var e = tsFind(tsSel),
-          p = tsProject(e),
-          off = tsDone() ? " disabled" : ""
-        var h =
-          '<div class="ts-sub">' +
-          e.time +
-          "</div><h3>" +
-          esc(e.id === "gap" ? (p ? "Gap resolved" : "What was this time?") : e.title) +
-          '</h3><div class="ts-sub">' +
-          esc(p || "Not counted until you decide") +
-          "</div>"
-        if (e.id === "gap")
-          h +=
-            '<div class="ts-label">Count it as</div><div class="ts-choices">' +
-            ["Atlas", "Studio", "Personal", "Break"]
-              .map(function (c) {
-                return (
-                  '<button class="ts-choice' +
-                  (tsChoice === c ? " ts-on" : "") +
-                  '" aria-pressed="' +
-                  (tsChoice === c) +
-                  '" onclick="tsChoose(\'' +
-                  c +
-                  "')\"" +
-                  off +
-                  '><i class="ts-dot ts-' +
-                  c +
-                  '"></i>' +
-                  c +
-                  "</button>"
-                )
-              })
-              .join("") +
-            "</div>"
-        h +=
-          '<div class="ts-label">Duration in minutes</div><div class="ts-step"><button aria-label="15 minutes less" onclick="tsSet(\'' +
-          e.id +
-          "'," +
-          (e.min - 15) +
-          ')"' +
-          off +
-          '>−</button><input type="number" min="1" max="720" step="1" aria-label="Duration in minutes" value="' +
-          e.min +
-          '" onchange="tsSet(\'' +
-          e.id +
-          "',this.value)\"" +
-          off +
-          '><button aria-label="15 minutes more" onclick="tsSet(\'' +
-          e.id +
-          "'," +
-          (e.min + 15) +
-          ')"' +
-          off +
-          '>+</button><span class="ts-sub">' +
-          tsFmt(e.min) +
-          "</span></div>"
-        h +=
-          '<div class="ts-label">Evidence</div>' +
-          e.ev
-            .map(function (v) {
-              return (
-                '<div class="ts-ev"><span>' +
-                icon(v[0], 16) +
-                "</span><div>" +
-                esc(v[1]) +
-                "<small>" +
-                esc(v[2]) +
-                "</small></div></div>"
-              )
-            })
-            .join("")
-        return h
+              .join("\t")
+          )
+          .join("\n")
+        try {
+          await navigator.clipboard.writeText(text)
+          toast("Work hours copied")
+        } catch {
+          modal("Copy work hours", `<textarea readonly rows="10" aria-label="Work hours">${esc(text)}</textarea>`)
+          $("#modal textarea").select()
+        }
       }
       function timesheetView() {
-        var y = tsTab === "yesterday",
-          done = tsDone()
-        var h =
-          '<div class="topbar"><h1 class="ts-title">Timesheets</h1><div class="ts-tabs"><button class="' +
-          (y ? "ts-on" : "") +
-          '" onclick="tsShow(\'yesterday\')">Yesterday' +
-          (done ? "" : " · review") +
-          '</button><button class="' +
-          (y ? "" : "ts-on") +
-          '" onclick="tsShow(\'today\')">Today</button></div><span class="ts-grow"></span>'
-        if (y)
-          h += done
-            ? '<button class="btn ts-confirm" disabled>' + icon("check", 16) + " Confirmed</button>"
-            : '<button class="btn primary ts-confirm" onclick="tsConfirm()"' +
-              (tsChoice ? "" : ' disabled title="Resolve the gap first"') +
-              ">" +
-              icon("check", 16) +
-              " Confirm day</button>"
-        h += '</div><div class="ts-body"><div class="ts-main"><div class="ts-wrap">'
-        if (y) {
-          var s = tsSums(tsEntries),
-            open = tsChoice ? 0 : tsFind("gap").min
-          h +=
-            '<div class="ts-head"><div><div class="ts-sub">Tuesday, 8 December</div><div class="ts-total">' +
-            tsFmt(s.total) +
-            '</div></div><div class="ts-sub">' +
-            (open ? tsFmt(open) + " still needs your decision" : done ? "Day confirmed" : "Ready to confirm") +
-            "</div></div>" +
-            tsBreakdown(s, open) +
-            tsEntries
-              .map(function (e) {
-                return tsRow(e, true)
-              })
-              .join("") +
-            '<div class="ts-note' +
-            (done ? " ts-ok" : "") +
-            '">' +
-            icon(done ? "check" : "clock", 16) +
-            "<span>" +
-            (done
-              ? "You confirmed this day. Entries are locked."
-              : "Time comes from your own activity and meetings. Agent runtime is shown as evidence and never added automatically.") +
-            '</span></div></div></div><aside class="ts-side">' +
-            tsInspector() +
-            "</aside></div>"
-        } else {
-          var extra = (typeof tasks !== "undefined" ? tasks : [])
-            .filter(function (t) {
-              return t.logged > 0
-            })
-            .map(function (t) {
-              return { id: t.id, title: t.title, p: t.project, min: t.logged }
-            })
-          var all = tsSums(tsToday.concat(extra))
-          h +=
-            '<div class="ts-head"><div><div class="ts-sub">Wednesday, 9 December · as of 10:30</div><div class="ts-total">' +
-            tsFmt(all.total) +
-            '</div></div><div class="ts-sub">Review opens tomorrow</div></div>' +
-            tsBreakdown(all, 0) +
-            '<div class="ts-label">From your activity</div>' +
-            tsToday
-              .map(function (e) {
-                return tsRow(e, false)
-              })
-              .join("") +
-            '<div class="ts-label">From completed tasks</div>' +
-            (extra.length
-              ? extra
-                  .map(function (e) {
-                    return tsRow(e, false)
-                  })
-                  .join("")
-              : '<div class="ts-empty">Time you log when completing a task appears here.</div>') +
-            "</div></div></div>"
-        }
-        return h
+        if (tsWeek) return tsWeekReport()
+        const list = tsList(tsDay),
+          s = tsSums(list),
+          selectedEntry = list.find((e) => e.id === tsSel) || list[0]
+        const editable = tsDay === 1 && !sheetDone
+        const date = wk.fmtDate(tsDay, { weekday: "short", month: "short", day: "numeric" })
+        const gap = list.find((e) => !e.p)
+        const keys = ["Atlas", "Studio", "Personal", "Break"].filter((k) => s[k] > 0)
+        const prev = tsDay ? ib("left", "Previous day", `tsShow(${tsDay - 1})`) : ""
+        const next = tsDay < 2 ? ib("right", "Next day", `tsShow(${tsDay + 1})`) : ""
+        return `<div class="ts-top topbar"><h1>Timesheets</h1>${prev}<span class="ts-date">${date}</span>${next}<span class="fill-space"></span>
+ <button class="btn" onclick="tsWeek=true;render()" aria-label="Week report">${icon("calendar", 15)}<span>Week<span class="ts-short"> report</span></span></button>
+ ${editable ? `<button class="btn primary ts-confirm" onclick="finishSheet()" ${gap ? 'disabled title="Review unassigned time first"' : ""}>${icon("check", 16)} Confirm day</button>` : tsDay === 2 ? '<span class="ts-state">In progress</span>' : `<span class="ts-success">${icon("check", 15)} Confirmed</span>`}</div>
+ <div class="ts-body ${tsEditing ? "editing" : ""}">
+ <section class="ts-main"><div class="ts-inner">
+ <div class="ts-head"><div><div class="ts-total">${tsFmt(s.work)} <small>/ 8h work</small></div><div class="ts-goal">${tsFmt(s.work + s.Personal)} tracked including personal time</div></div>
+ ${gap ? `<button class="ts-review" onclick="tsSelect('${gap.id}')">${icon("clock", 14)}${tsFmt(s.Unknown)} to review</button>` : editable ? `<span class="ts-success">${icon("check", 14)}Ready to confirm</span>` : ""}
+ </div>${tsTimeline(list)}
+ <div class="ts-key">${keys.map((k) => `<span>${tsDot(k)}${k} <b>${tsFmt(s[k])}</b></span>`).join("")}</div>
+ <div class="ts-columns"><span>Time</span><span>Activity</span><span>Project</span><span class="ts-dur">Duration</span></div>
+ ${list.map(tsRow).join("")}
+ <div class="row" style="margin-top:16px"><span class="ts-muted fill-space">${editable ? "Review the entries before confirming. Nothing is sent." : tsDay === 2 ? "Today’s entries include time logged from completed tasks." : "Confirmed in ras. Entries are locked."}</span>
+ ${editable && tsHistory.length ? `<button class="btn" onclick="tsUndo()">${icon("reply", 14)}Undo edit</button>` : ""}</div>
+ </div></section>
+ ${tsInspector(selectedEntry)}
+ </div>`
       }
     </script>
     <script>
