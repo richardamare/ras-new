@@ -865,6 +865,70 @@
           font-size: 13px;
           color: var(--muted);
         }
+
+        .project-task {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          border-bottom: 1px solid var(--line);
+        }
+        .project-task .prj-item {
+          min-width: 0;
+          flex: 1;
+          border: 0;
+          min-height: 56px;
+          padding-block: 8px;
+        }
+        .project-task.child {
+          padding-left: 32px;
+        }
+        .project-task .iconbtn {
+          width: 26px;
+          height: 26px;
+        }
+        .project-task .iconbtn svg {
+          width: 16px;
+        }
+        .task-parent {
+          font-size: 13px;
+          color: var(--primary);
+          margin-top: 14px;
+        }
+        .log-details {
+          margin-top: 16px;
+          font-size: 12px;
+          display: grid;
+          gap: 6px;
+          overflow-wrap: anywhere;
+          border-top: 1px solid var(--line);
+          padding-top: 15px;
+        }
+        .log-details .btn {
+          justify-self: start;
+          margin-top: 3px;
+        }
+        .report-logs {
+          margin-top: 24px;
+        }
+        .report-logs .prj-time {
+          overflow-wrap: anywhere;
+        }
+        .prj-summary h2 small {
+          font-size: 12px;
+          font-weight: 450;
+          letter-spacing: 0;
+        }
+        @container (max-width:590px) {
+          .prj-summary {
+            flex-wrap: wrap;
+          }
+          .prj-summary > .fill-space {
+            flex-basis: 100%;
+          }
+          .project-task.child {
+            padding-left: 16px;
+          }
+        }
         .prj-time {
           display: flex;
           align-items: center;
@@ -1940,6 +2004,36 @@
         }
       ]
 
+      const pilotTasks = [
+        [
+          "pilot",
+          "Build the invoice pilot",
+          "Connect the upload screen to the extraction service and test the full flow."
+        ],
+        ["auth", "Authentication", "Sign in and check access to the test workspace."],
+        ["upload", "Document upload · Frontend", "Show the upload status and highlight fields that need review."]
+      ]
+      for (const [id, title, body] of pilotTasks) {
+        const work = task(
+          id,
+          title,
+          "Atlas",
+          "You",
+          "Suggested",
+          "Yesterday",
+          body,
+          body,
+          [],
+          ["Complete the work"],
+          "Start task",
+          ""
+        )
+        if (id !== "pilot") work.parent = "pilot"
+        tasks.push(work)
+      }
+      const apiTask = tasks.find((t) => t.id === "audit")
+      apiTask.title = "Extraction API · Backend"
+      apiTask.parent = "pilot"
       let page =
           { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects", "#agents": "Agents" }[
             location.hash
@@ -2028,6 +2122,7 @@
  <div class="agent">${agents[t.agent] ? `<button class="crew-byline" onclick="showAgent('${t.agent}')"><span class="emblem">${icon(symbol, 16)}</span>${t.agent}</button>` : `<span class="emblem">${icon(symbol, 16)}</span>You`}<span class="dim">·</span><span class="dim">${t.age === "Yesterday" ? t.age : t.age === "Now" ? "Just now" : t.age.endsWith("m") || t.age.endsWith("h") ? t.age + " ago" : t.age}</span></div>
  <h1>${esc(t.title)}</h1><p class="summary">${esc(t.body)}</p>
  ${t.slot ? `<button style="margin-top:12px;color:var(--primary)" class="btn" onclick="seeSlot()">${icon("calendar", 16)}${slotText(t.slot)}</button>` : ""}
+ ${relatedTasks(t)}
  ${t.sources.length ? `<div class="caption">Sources <small>${t.sources.length}</small></div><div class="sources">${t.sources.map(([type, name, when], i) => `<button class="source" onclick="evidence(${i})">${sourceIcon(type)}<span class="fill-space ell">${esc(name)}</span><small>${esc(when)}</small>${icon("right", 14)}</button>`).join("")}</div>` : ""}
  ${
    done
@@ -2103,14 +2198,64 @@
         agent = ""
         openTask(id)
       }
-      function projectTask(t) {
+
+      const folded = new Set()
+      function foldTask(id) {
+        const list = $(".prj-list")
+        const top = list.scrollTop
+        if (folded.has(id)) folded.delete(id)
+        else folded.add(id)
+        render()
+        $(".prj-list").scrollTop = top
+      }
+      function projectTree(open) {
+        const parents = open.filter((t) => !t.parent || !open.some((a) => a.id === t.parent))
+        return parents
+          .map((t) => ({ t, children: open.filter((child) => child.parent === t.id) }))
+          .sort((a, b) => Number(b.children.length > 0) - Number(a.children.length > 0))
+          .map(
+            ({ t, children }) =>
+              projectTask(t, children) + (!folded.has(t.id) ? children.map((c) => projectTask(c)).join("") : "")
+          )
+          .join("")
+      }
+      function projectTask(t, children = []) {
         const info =
           t.answer ||
           (t.started ? "In progress" : t.slot ? slotText(t.slot) : t.group === "Important" ? "Needs you" : "Suggested")
-        return `<button class="prj-item" onclick="openProjectTask('${t.id}')">
- ${sourceIcon(t.sources[0]?.[0] || "user")}<span class="fill-space"><b>${esc(t.title)}</b>
- <small class="ell">${t.agent} · <span class="${t.group === "Important" ? "tagged" : ""}">${esc(info)}</span></small></span>${icon("right", 15)}</button>`
+        const parent = tasks.find((a) => a.id === t.parent)
+        const prefix = parent?.group === "Resolved" ? parent.title : t.agent
+        const count = children.length
+        const logged = weeklyLogs()
+          .filter(
+            ({ entry }) =>
+              entry.taskId === t.id || tasks.some((child) => child.parent === t.id && child.id === entry.taskId)
+          )
+          .reduce((n, { entry }) => n + entry.min, 0)
+        const fold = count
+          ? ib(
+              folded.has(t.id) ? "right" : "down",
+              folded.has(t.id) ? "Expand subtasks" : "Collapse subtasks",
+              `foldTask('${t.id}')`
+            )
+          : ""
+        return `<div class="project-task ${t.parent ? "child" : ""}" data-project-task="${t.id}">
+ ${fold}<button class="prj-item" onclick="openProjectTask('${t.id}')">
+ ${count ? "" : sourceIcon(t.sources[0]?.[0] || "user")}<span class="fill-space"><b>${esc(t.title)}</b>
+ <small class="ell">${count ? `${count} open subtasks` : esc(prefix) + " · " + esc(info)}${logged ? " · " + tsFmt(logged) : ""}</small></span></button>
+ ${!t.parent && t.group !== "Resolved" ? ib("plus", "Add subtask", `newTask('${t.id}')`) : ""}
+ ${t.project !== "Personal" ? ib("clock", "Log time", `workLog('${t.project}','${t.id}')`) : ""}</div>`
       }
+      function relatedTasks(t) {
+        const parent = tasks.find((a) => a.id === t.parent)
+        if (parent)
+          return `<button class="row task-parent" onclick="openTask('${parent.id}')">${icon("reply", 14)}${esc(parent.title)}</button>`
+        const children = tasks.filter((a) => a.parent === t.id)
+        if (!children.length) return ""
+        return `<div class="caption">Subtasks <small>${children.filter((a) => a.group === "Resolved").length} of ${children.length} done</small></div>
+ <div class="sources">${children.map((c) => `<button class="source" onclick="openTask('${c.id}')">${icon(c.group === "Resolved" ? "check" : "tasks", 16)}<span class="fill-space ell">${esc(c.title)}</span>${icon("right", 14)}</button>`).join("")}</div>`
+      }
+
       function projectCalendar(day, id) {
         wk.show(day)
         wk.hidden.delete(activeProject)
@@ -2169,14 +2314,14 @@
  ${data.map((d) => projectChoice(d, max)).join("")}
  </div>
  <div class="prj-summary"><div class="fill-space">
- <h2 class="row">${name}${ib(isPinned ? "unpin" : "pin", isPinned ? "Unpin project" : "Pin project", "togglePin()")}</h2>
+ <h2 class="row">${name}${defaultTicket[name] ? `<small>${defaultTicket[name]}</small>` : ""}${ib(isPinned ? "unpin" : "pin", isPinned ? "Unpin project" : "Pin project", "togglePin()")}</h2>
  <p>${projectInfo[name].summary}</p>
- </div><button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}${icon("right", 14)}</button></div>
+ </div>${defaultTicket[name] ? `<button class="btn" onclick="workLog('${name}')">${icon("plus", 14)} Log time</button>` : ""}<button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}${icon("right", 14)}</button></div>
  <div class="prj-panes"><section>
  <div class="prj-label"><h3>Open tasks <small>${open.length}</small></h3><button onclick="filterBy('${name}','')">View all ${icon("arrow", 14)}</button></div>
  <div class="prj-list" role="region" aria-label="Open tasks" tabindex="0">
- ${open.map(projectTask).join("") || '<p class="prj-blank">All tasks resolved.</p>'}
- ${resolved.length ? `<details><summary class="prj-more" style="cursor:pointer">Resolved · ${resolved.length} ${icon("down", 14)}</summary>${resolved.map(projectTask).join("")}</details>` : ""}
+ ${projectTree(open) || '<p class="prj-blank">All tasks resolved.</p>'}
+ ${resolved.length ? `<details><summary class="prj-more" style="cursor:pointer">Resolved · ${resolved.length} ${icon("down", 14)}</summary>${resolved.map((t) => projectTask(t)).join("")}</details>` : ""}
  </div></section><section>
  <div class="prj-label"><h3>Coming up</h3><button onclick="projectCalendar(${wk.now.day})">Calendar ${icon("arrow", 14)}</button></div>
  <div class="prj-list" role="region" aria-label="Coming up" tabindex="0">${projectAgenda()}</div>
@@ -2716,14 +2861,30 @@
           () => location.reload()
         )
       }
-      function newTask() {
+
+      function parentChoices(p, chosen) {
+        return options(
+          [
+            ["", "No parent task"],
+            ...tasks.filter((t) => t.project === p && !t.parent && t.group !== "Resolved").map((t) => [t.id, t.title])
+          ],
+          chosen
+        )
+      }
+      function newTask(parentId) {
+        const parent = tasks.find((t) => t.id === parentId)
+        const p = parent?.project || (page === "Projects" ? activeProject : project) || "Atlas"
+        const action = parent ? "Add subtask" : "Add task"
         modal(
-          "Add task",
-          `<label>Title<input required autofocus name="title" maxlength="100" placeholder="What needs doing?" pattern=".*\\S.*"></label><label>Project<select name="p">${options(
-            Object.keys(projects).map((p) => [p, p]),
-            page === "Projects" ? activeProject : project
-          )}</select></label><label>Notes<textarea rows="3" name="body" placeholder="Add context"></textarea></label>`,
-          "Add task",
+          action,
+          `<label>Title<input required autofocus name="title" maxlength="100" placeholder="What needs doing?" pattern=".*\\S.*"></label>
+ <label>Project<select name="p" onchange="this.form.elements.parentId.innerHTML=parentChoices(this.value)">${options(
+   Object.keys(projects).map((p) => [p, p]),
+   p
+ )}</select></label>
+ <label>Parent task<select name="parentId">${parentChoices(p, parent?.id)}</select></label>
+ <label>Notes<textarea rows="3" name="body" placeholder="Add context"></textarea></label>`,
+          action,
           (f) => {
             const t = task(
               "local" + tasks.length,
@@ -2739,12 +2900,15 @@
               "Start task",
               ""
             )
+            t.parent = f.get("parentId")
             tasks.unshift(t)
             endModal()
             if (page === "Projects") {
               activeProject = t.project
+              folded.delete(t.parent)
               render()
-              toast("Task added to " + t.project)
+              $(`[data-project-task="${t.id}"]`)?.scrollIntoView({ block: "nearest" })
+              toast((t.parent ? "Subtask" : "Task") + " added to " + t.project)
               return
             }
             filterBy("", "")
@@ -2763,7 +2927,7 @@
           return
         }
         t.group = "Resolved"
-        t.answer = `Confirmed ${tsFmt(tsSums(tsReview).work)} of work`
+        t.answer = `Confirmed ${tsFmt(tsSums(tsList(1)).work)} of work`
         queueAnswer(t)
         render()
         toast("Tuesday confirmed")
@@ -2792,6 +2956,7 @@
       }
       function completeTask() {
         if (current().id === "sheet") return takeAction()
+        if (defaultTicket[current().project]) return workLog(current().project, current().id, null, 2, true)
         modal(
           "Complete task",
           `<p>${esc(current().title)}</p><label>Time to add to today’s timesheet (minutes)<input type="number" min="0" max="600" name="minutes" value="0" required></label><p class="dim small">Only include time not already recorded. Scheduled time is never added automatically.</p>`,
@@ -4629,6 +4794,7 @@
         },
         {
           id: "b",
+          taskId: "upload",
           time: "09:30–11:45",
           p: "Atlas",
           title: "Document upload",
@@ -4652,6 +4818,7 @@
         },
         {
           id: "d",
+          ticket: "OPS-1",
           time: "12:30–13:15",
           p: "Studio",
           title: "Review and replies",
@@ -4675,6 +4842,7 @@
         },
         {
           id: "e",
+          taskId: "audit",
           time: "14:00–16:45",
           p: "Atlas",
           title: "Extraction API",
@@ -4697,6 +4865,7 @@
         { id: "todayMeeting", time: "09:00–09:30", p: "Studio", title: "Daily stand-up", min: 30 },
         {
           id: "todayFlow",
+          taskId: "pilot",
           time: "09:30–10:30",
           p: "Atlas",
           title: "Pilot scope · in progress",
@@ -4710,12 +4879,186 @@
         return h ? h + "h" + (r ? " " + r + "m" : "") : r + "m"
       }
 
+      const tickets = {
+        "AT-142": { name: "Atlas", description: "Invoice pilot development and testing" },
+        "ST-38": { name: "Studio", description: "Support assistant demo preparation" },
+        "OPS-1": { name: "Administration", description: "Internal coordination and administration" },
+        "OPS-2": { name: "Presales", description: "Discovery, scope and estimates" },
+        "OPS-3": { name: "Training", description: "Professional training" }
+      }
+      const defaultTicket = { Atlas: "AT-142", Studio: "ST-38", General: "OPS-1" }
+      const weekDefaults = {}
+      const extraLogs = []
+      function ticketFor(e) {
+        return defaultTicket[e.p] && (e.ticket || defaultTicket[e.p])
+      }
+      function logDescription(e) {
+        return e.description || e.title
+      }
+      function locked(day) {
+        return day === 0 || (day === 1 && sheetDone)
+      }
+      function weeklyLogs() {
+        return [0, 1, 2].flatMap((day) => tsList(day).map((entry) => ({ day, entry })))
+      }
+      function ticketName(code) {
+        return `${code} · ${tickets[code].name}`
+      }
+      function taskPath(id) {
+        const t = tasks.find((v) => v.id === id)
+        const parent = tasks.find((v) => v.id === t?.parent)
+        return parent ? `${parent.title} / ${t.title}` : t?.title || ""
+      }
+      function logOptions(p, id) {
+        const list = tasks.filter((t) => t.project === p)
+        return options(
+          [["", p === "General" ? "No task" : "Whole project"], ...list.map((t) => [t.id, taskPath(t.id)])],
+          id
+        )
+      }
+      function ticketOptions(p, code) {
+        return options(
+          Object.keys(tickets)
+            .filter((k) => !Object.keys(projects).includes(tickets[k].name) || tickets[k].name === p)
+            .map((k) => [k, ticketName(k)]),
+          code
+        )
+      }
+      function workLog(p = "General", taskId = "", e = null, day = 2, complete = false) {
+        const code = e ? ticketFor(e) : defaultTicket[p]
+        const text = e ? logDescription(e) : weekDefaults[code] || taskPath(taskId) || tickets[code].description
+        const title = complete ? "Complete task" : e ? "Edit work log" : "Log time"
+        const button = complete ? "Complete" : e ? "Save changes" : "Save log"
+        const fixed = complete || e
+        modal(
+          title,
+          `
+ ${
+   fixed
+     ? `<p class="dim">${esc(e?.title || taskPath(taskId))} · ${dateLabel(day)}</p>`
+     : `<div class="row"><label class="fill-space">Date<select name="day">${options(
+         [1, 2].filter((d) => !locked(d)).map((d) => [d, dateLabel(d)]),
+         day
+       )}</select></label>
+ <label class="fill-space">Project<select name="p" onchange="changeLogProject(this.form)">${options(
+   [
+     ["General", "No project"],
+     ["Atlas", "Atlas"],
+     ["Studio", "Studio"]
+   ],
+   p
+ )}</select></label></div>`
+ }
+ ${complete ? "" : `<label>Task or subtask<select name="task" onchange="suggestLogDescription(this.form)">${logOptions(p, taskId)}</select></label>`}
+ <div class="row"><label class="fill-space">Ticket<select name="ticket" onchange="suggestLogDescription(this.form)">${ticketOptions(p, code)}</select></label>
+ <label style="width:105px">Minutes<input type="number" name="minutes" min="${complete ? 0 : 1}" max="600" required value="${e?.min ?? (complete ? 0 : 30)}" ${e?.time ? "readonly" : ""} ${complete ? 'oninput="toggleLogFields(this.form)"' : ""}></label></div>
+ <label>Log description<textarea rows="2" name="description" required maxlength="500">${esc(text)}</textarea></label>
+ <label class="day-check"><input name="repeat" type="checkbox">Use this description for every draft on this ticket this week</label>
+ <p class="dim small" id="log-scope"></p>`,
+          button,
+          (f) => {
+            const mins = Number(f.get("minutes"))
+            if (complete && !mins) {
+              resolveTask("Completed")
+              return
+            }
+            const description = f.get("description").trim()
+            if (!description) {
+              $("#log-scope").textContent = "Enter a description for this log."
+              return
+            }
+            const ticket = f.get("ticket")
+            const project = f.get("p") || p
+            const forDay = f.has("day") ? Number(f.get("day")) : day
+            const id = complete ? taskId : f.get("task")
+            const log = e || {
+              id: "manual-" + extraLogs.length,
+              p: project,
+              day: forDay,
+              ev: [["clock", "Manual entry", "Time recorded by you."]]
+            }
+            Object.assign(log, { ticket, description, taskId: id, min: mins })
+            if (log.completedTask) tasks.find((t) => t.id === log.completedTask).logged = mins
+            if (!log.time) log.title = taskPath(id) || tickets[ticket].name
+            if (!e) extraLogs.push(log)
+            if (f.has("repeat")) {
+              weekDefaults[ticket] = description
+              for (const { day, entry } of weeklyLogs()) {
+                if (!locked(day) && ticketFor(entry) === ticket) entry.description = description
+              }
+            }
+            if (e || f.has("repeat")) tsHistory.length = 0
+            if (!sheetDone) tsPrompt()
+            if (complete) {
+              log.completedTask = taskId
+              resolveTask("Completed", mins)
+              return
+            }
+            endModal()
+            if (page === "Timesheets" && !tsWeek) tsShow(forDay, log.id)
+            else render()
+            toast(`${tsFmt(mins)} · ${ticket} · ${e ? "Updated" : "Logged"}`)
+          }
+        )
+        const form = $("#modal form")
+        form.dataset.edit = e?.id || ""
+        form.dataset.complete = complete ? "yes" : "no"
+        toggleLogFields(form)
+      }
+      function changeLogProject(form) {
+        const p = form.elements.p.value
+        form.elements.task.innerHTML = logOptions(p, "")
+        form.elements.ticket.innerHTML = ticketOptions(p, defaultTicket[p])
+        suggestLogDescription(form)
+      }
+      function suggestLogDescription(form) {
+        const key = form.elements.ticket.value
+        form.elements.description.value =
+          weekDefaults[key] || taskPath(form.elements.task?.value) || tickets[key].description
+        form.elements.repeat.checked = false
+        toggleLogFields(form)
+      }
+      function toggleLogFields(form) {
+        const skip = form.dataset.complete === "yes" && Number(form.elements.minutes.value) === 0
+        for (const name of ["description", "repeat", "ticket"]) form.elements[name].disabled = skip
+        const code = form.elements.ticket.value
+        const other = weeklyLogs().filter(
+          ({ day, entry }) => !locked(day) && entry.id !== form.dataset.edit && ticketFor(entry) === code
+        ).length
+        $("#log-scope").textContent = skip
+          ? "No time will be logged. Enter minutes to add work not already recorded."
+          : `Weekly reuse covers this log, ${other} other ${other === 1 ? "draft" : "drafts"} and new logs on ${code}. Confirmed days stay unchanged.`
+      }
+      function editLog(day, id) {
+        const e = tsList(day).find((v) => v.id === id)
+        if (!e || locked(day)) return
+        workLog(e.p, e.taskId || "", e, day)
+      }
+      function workLogDetails(e) {
+        const ticket = ticketFor(e)
+        if (!ticket) return ""
+        return `<div class="log-details"><h3>${ticketName(ticket)}</h3>${e.taskId ? `<p>${esc(taskPath(e.taskId))}</p>` : ""}
+ <div>${esc(logDescription(e))}</div>${!locked(tsDay) ? `<button class="btn" onclick="editLog(${tsDay},'${e.id}')">${icon("pencil", 14)}Edit work log</button>` : ""}</div>`
+      }
+      function reportLogs() {
+        return `<div class="report-logs"><h3>Work logs</h3>${weeklyLogs()
+          .filter(({ entry }) => ticketFor(entry))
+          .map(
+            ({
+              day,
+              entry: e
+            }) => `<button class="prj-time" onclick="${locked(day) ? `tsShow(${day},'${e.id}')` : `editLog(${day},'${e.id}')`}">
+ <span class="dim">${dateLabel(day)}</span><span class="fill-space"><b>${ticketName(ticketFor(e))}</b> · ${esc(taskPath(e.taskId) || e.title)}<small>${esc(logDescription(e))}</small></span><span>${tsFmt(e.min)}</span>${icon(locked(day) ? "check" : "pencil", 15)}</button>`
+          )
+          .join("")}</div>`
+      }
+
       const tsMonday = [
         { id: "m1", p: "Studio", time: "09:00–09:30", min: 30, title: "Daily stand-up" },
         { id: "m2", p: "Atlas", time: "10:00–11:30", min: 90, title: "Design review" },
         { id: "m3", p: "Personal", time: "12:00–12:45", min: 45, title: "Lunch with Sam" },
         { id: "m4", p: "Studio", time: "13:00–14:00", min: 60, title: "Weekly planning" },
-        { id: "m5", p: "Atlas", time: "15:30–16:45", min: 75, title: "Research notes" }
+        { id: "m5", ticket: "OPS-2", p: "Atlas", time: "15:30–16:45", min: 75, title: "Research notes" }
       ]
       const tsReview = [...tsEntries]
       const tsHistory = []
@@ -4723,7 +5066,7 @@
         tsSel = "gap",
         tsWeek = false,
         tsEditing = false
-      const tsColors = { Break: "#a3adbd", Unknown: "#d28c12" }
+      const tsColors = { General: "#527abd", Break: "#a3adbd", Unknown: "#d28c12" }
       const tsTone = (p) => calendars[p]?.tone || tsColors[p || "Unknown"]
       const tsDot = (p) => `<i class="ts-dot" style="--tone:${tsTone(p)}"></i>`
       const tsMinutes = (time) => Math.round(parseHour(time) * 60)
@@ -4731,11 +5074,13 @@
       const tsClock = (min) => String(Math.floor(min / 60)).padStart(2, "0") + ":" + String(min % 60).padStart(2, "0")
       function tsList(day) {
         if (day === 0) return tsMonday
-        if (day === 1) return tsReview
+        const manual = extraLogs.filter((log) => log.day === day)
+        if (day === 1) return tsReview.concat(manual)
         if (day !== 2) return []
         return tsToday.concat(
+          manual,
           tasks
-            .filter((t) => t.logged > 0)
+            .filter((t) => t.logged > 0 && t.project === "Personal")
             .map((t) => ({
               id: t.id,
               title: t.title,
@@ -4746,9 +5091,9 @@
         )
       }
       function tsSums(list) {
-        const totals = { Atlas: 0, Studio: 0, Personal: 0, Break: 0, Unknown: 0 }
+        const totals = { Atlas: 0, Studio: 0, General: 0, Personal: 0, Break: 0, Unknown: 0 }
         for (const e of list) totals[e.p || "Unknown"] += e.min
-        totals.work = totals.Atlas + totals.Studio
+        totals.work = totals.Atlas + totals.Studio + totals.General
         return totals
       }
       function tsShow(day, id) {
@@ -4769,7 +5114,7 @@
       function tsPrompt() {
         const t = tasks.find((t) => t.id === "sheet")
         if (t.group === "Resolved") return
-        const totals = tsSums(tsReview)
+        const totals = tsSums(tsList(1))
         const gap = tsReview.find((e) => !e.p)
         t.hint = gap ? `${tsFmt(totals.Unknown)} to review` : "Ready to confirm"
         t.body =
@@ -4791,6 +5136,11 @@
         const label = form.elements.title.value.trim()
         const title = p === "Break" ? "Break" : label || (p === "Personal" ? "Personal time" : "Work session")
         const updated = { ...e, time: `${tsClock(start)}–${tsClock(end)}`, min: minutes, title, p }
+        if (p !== e.p) {
+          updated.ticket = defaultTicket[p]
+          updated.taskId = ""
+          updated.description = weekDefaults[updated.ticket] || title
+        } else if (label !== e.title && !e.description) updated.description = title
         const change = [updated]
         if (minutes < e.min) {
           change.push({
@@ -4868,7 +5218,7 @@
  <span class="ts-project">${tsDot(p)}${p || "Review"}</span><span class="ts-dur">${tsFmt(e.min)}</span></button>`
       }
       function tsInspector(e) {
-        const editable = tsDay === 1 && !sheetDone
+        const editable = tsDay === 1 && !sheetDone && e.time
         const prompt = e.p ? e.title : "What were you working on?"
         const copy = e.p
           ? `${e.p} · ${tsFmt(e.min)}`
@@ -4900,13 +5250,22 @@
  ${e.p === "Break" ? "" : `<button class="btn" type="button" onclick="tsEdit(this.form,true)">Mark as break</button>`}</div></form>`
      : ""
  }
+ ${workLogDetails(e)}
  <div class="ts-evidence"><h3>Evidence</h3>${sources.map(([type, title, detail]) => `<div class="ts-ev"><span>${icon(type, 15)}</span><div><b>${esc(title)}</b><small>${esc(detail)}</small></div></div>`).join("")}</div>
  </aside>`
       }
       function tsWeekReport() {
         const totals = Array.from({ length: 7 }, (_, i) => tsSums(tsList(i)))
         const days = totals.map((_, i) => wk.fmtDate(i, { weekday: "short", day: "numeric" }))
-        const lines = ["Atlas", "Studio", "work", "Personal", "Break", "Unknown"]
+        const lines = [
+          "Atlas",
+          "Studio",
+          ...(totals.some((t) => t.General) ? ["General"] : []),
+          "work",
+          "Personal",
+          "Break",
+          "Unknown"
+        ]
         const names = { work: "Work total", Unknown: "Needs review" }
         const rows = lines
           .map((key) => {
@@ -4918,21 +5277,21 @@
         return `<div class="topbar"><h1>Timesheets</h1><button class="btn" onclick="tsWeek=false;render()">${icon("left", 15)}Back to day</button><span class="fill-space"></span><button class="btn" onclick="tsCopy()">Copy work hours</button></div>
  <div class="ts-report"><div class="ts-inner"><h2>December 7–13, 2026</h2><p class="ts-muted">Work by project · ${sheetDone ? "Monday and Tuesday confirmed" : "Tuesday awaiting review"} · Wednesday in progress</p>
  <div class="ts-table"><table><thead><tr><th>Project</th>${days.map((d, i) => `<th>${i <= 2 ? `<button onclick="tsShow(${i})">${d}</button>` : d}</th>`).join("")}<th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="ts-muted">Work totals include drafts. Personal time, breaks and unassigned intervals are excluded. Select a recorded day to open its entries.</p></div></div>`
+ <p class="ts-muted">Work totals include drafts. Personal time, breaks and unassigned intervals are excluded. Select a recorded day to open its entries.</p>${reportLogs()}</div></div>`
       }
       async function tsCopy() {
-        const lines = [["Date", "Project", "Activity", "Minutes", "Status"]]
-        for (const day of [0, 1, 2]) {
-          for (const e of tsList(day)) {
-            if (e.p === "Atlas" || e.p === "Studio")
-              lines.push([
-                dateLabel(day),
-                e.p,
-                e.title,
-                e.min,
-                day === 0 || (day === 1 && sheetDone) ? "Confirmed" : "Draft"
-              ])
-          }
+        const lines = [["Date", "Ticket", "Project", "Task", "Description", "Minutes", "Status"]]
+        for (const { day, entry: e } of weeklyLogs()) {
+          if (ticketFor(e))
+            lines.push([
+              dateLabel(day),
+              ticketFor(e),
+              e.p,
+              taskPath(e.taskId) || e.title,
+              logDescription(e),
+              e.min,
+              locked(day) ? "Confirmed" : "Draft"
+            ])
         }
         const text = lines
           .map((row) =>
@@ -4961,10 +5320,11 @@
         const editable = tsDay === 1 && !sheetDone
         const date = wk.fmtDate(tsDay, { weekday: "short", month: "short", day: "numeric" })
         const gap = list.find((e) => !e.p)
-        const keys = ["Atlas", "Studio", "Personal", "Break"].filter((k) => s[k] > 0)
+        const keys = ["Atlas", "Studio", "General", "Personal", "Break"].filter((k) => s[k] > 0)
         const prev = tsDay ? ib("left", "Previous day", `tsShow(${tsDay - 1})`) : ""
         const next = tsDay < 2 ? ib("right", "Next day", `tsShow(${tsDay + 1})`) : ""
         return `<div class="ts-top topbar"><h1>Timesheets</h1>${prev}<span class="ts-date">${date}</span>${next}<span class="fill-space"></span>
+ <button class="btn" aria-label="Log time" onclick="workLog('General','',null,locked(tsDay)?2:tsDay)">${icon("plus", 14)}<span class="ts-short">Log time</span></button>
  <button class="btn" onclick="tsWeek=true;render()" aria-label="Week report">${icon("calendar", 15)}<span>Week<span class="ts-short"> report</span></span></button>
  ${editable ? `<button class="btn primary ts-confirm" onclick="finishSheet()" ${gap ? 'disabled title="Review unassigned time first"' : ""}>${icon("check", 16)} Confirm day</button>` : tsDay === 2 ? '<span class="ts-state">In progress</span>' : `<span class="ts-success">${icon("check", 15)} Confirmed</span>`}</div>
  <div class="ts-body ${tsEditing ? "editing" : ""}">
