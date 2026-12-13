@@ -1123,10 +1123,64 @@
           margin-top: 2px;
           line-height: 1.55;
         }
+        dialog:has(.crew-reader) {
+          width: min(840px, 94vw);
+          max-height: 90dvh;
+          overflow: hidden;
+        }
+        .modal:has(.crew-reader) {
+          --inset: clamp(18px, 4vw, 36px);
+          display: flex;
+          flex-direction: column;
+          max-height: calc(90dvh - 2px);
+          padding: 0;
+          gap: 0;
+        }
+        .modal:has(.crew-reader) > .row {
+          flex: none;
+          padding: 18px var(--inset);
+          border-bottom: 1px solid var(--line);
+        }
+        .modal:has(.crew-reader) h2 {
+          font-size: 21px;
+        }
+        .modal:has(.crew-reader) > .actions {
+          flex: none;
+          margin: 0;
+          padding: 16px var(--inset);
+          border-top: 1px solid var(--line);
+        }
+        .crew-reader {
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding: 24px var(--inset) 28px;
+          display: grid;
+          grid-auto-rows: max-content;
+          gap: 22px;
+          line-height: 1.65;
+          font-size: 15px;
+          overflow-wrap: anywhere;
+        }
+        .crew-reader .dim {
+          font-size: 13px;
+        }
+        .crew-reader ol {
+          display: grid;
+          gap: 18px;
+          list-style: decimal;
+          padding-left: 22px;
+        }
+        .crew-reader li {
+          white-space: pre-line;
+          padding-left: 6px;
+        }
+        .crew-reader li::marker {
+          font-weight: 600;
+          color: var(--primary);
+        }
         .crew-profile {
           display: grid;
-          gap: 5px;
-          font-size: 13px;
+          gap: 8px;
         }
         .crew-profile p {
           white-space: pre-line;
@@ -1136,7 +1190,7 @@
         }
         .crew-profile + .crew-profile {
           border-top: 1px solid var(--line);
-          padding-top: 14px;
+          padding-top: 20px;
         }
         .crew-mode {
           gap: 7px;
@@ -2193,12 +2247,20 @@
         return `<button class="crew-choice" aria-label="Show ${name}" aria-pressed="${name === activeAgent}" onclick="showAgent('${name}')">${agentSymbol(name)}
  <span class="fill-space"><b>${name}</b><small>${detail}</small></span>${needs ? `<span class="crew-count">${needs}</span>` : ""}</button>`
       }
+      function agentDialog(title, body, ok, onSave) {
+        modal(
+          title,
+          `<div class="crew-reader" tabindex="0" role="region" aria-label="${esc(title)} content">${body}</div>`,
+          ok,
+          onSave
+        )
+      }
       function agentRoutine() {
         const r = routines[activeAgent]
-        modal(
+        agentDialog(
           activeAgent + " routine",
-          `<span class="dim">${r.runtime} · ${r.frequency}</span>
- ${r.checks.map((text, i) => `<div class="row"><b>${i + 1}.</b><span>${text}</span></div>`).join("")}
+          `<div class="row dim">${agentSymbol(activeAgent)}${r.runtime} · ${r.frequency}</div>
+ <ol>${r.checks.map((text) => `<li>${esc(text)}</li>`).join("")}</ol>
  <p class="dim small">Simulating a run only updates this demo. It reads queued answers without contacting an agent or sending anything.</p>`
         )
       }
@@ -2211,7 +2273,7 @@
               `<section class="crew-profile"><b>${label}</b><p>${esc(profile[key] || "Not shared yet")}</p></section>`
           )
           .join("")
-        modal(
+        agentDialog(
           activeAgent + " profile",
           `<div class="row dim small">${agentSymbol(activeAgent)}Maintained by ${activeAgent}</div>
           ${fields}
@@ -2237,7 +2299,7 @@
       }
       function profileChanges(index) {
         const changes = routines[activeAgent].activity[index][4]
-        modal(
+        agentDialog(
           "Profile changes",
           `<div class="row dim small">${agentSymbol(activeAgent)}Updated by ${activeAgent}</div>` +
             changes
