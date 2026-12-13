@@ -13,6 +13,10 @@
       #portal button {
         cursor: pointer;
       }
+      #portal:has(.prj),
+      [data-slot="sidebar-wrapper"]:has(.prj) {
+        min-height: 0;
+      }
       #app {
         --ink: var(--foreground);
         --muted: var(--muted-foreground);
@@ -621,7 +625,7 @@
         }
 
         .prj {
-          container-type: inline-size;
+          container-type: size;
           display: flex;
           flex-direction: column;
           min-height: 0;
@@ -647,15 +651,22 @@
           line-height: 1.35;
           gap: 6px;
         }
-        .prj-scroll {
-          overflow: auto;
-          min-height: 0;
-          flex: 1;
-        }
         .prj-inner {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          min-height: 0;
+          width: 100%;
           max-width: 1220px;
-          margin: auto;
-          padding: 20px clamp(20px, 3vw, 48px) 42px;
+          margin-inline: auto;
+          padding: 20px clamp(20px, 3vw, 48px) 16px;
+        }
+        .prj-overview {
+          flex: none;
+          max-height: 32cqh;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          scrollbar-width: thin;
         }
         .prj-week {
           color: var(--muted);
@@ -754,11 +765,23 @@
         }
         .prj-panes {
           display: grid;
+          flex: 1;
+          min-height: 0;
           grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr);
           gap: clamp(28px, 3.8vw, 64px);
         }
         .prj-panes section {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
           min-width: 0;
+        }
+        .prj-list {
+          flex: 1;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          scrollbar-width: thin;
         }
         .prj-label {
           display: flex;
@@ -864,7 +887,7 @@
         }
         @container (max-width:850px) {
           .prj-inner {
-            padding: 14px 18px 30px;
+            padding: 14px 18px;
           }
           .prj-line {
             grid-template-columns: minmax(130px, 1fr) 84px 86px 132px 14px;
@@ -945,10 +968,43 @@
           }
           .prj-panes {
             grid-template-columns: 1fr;
-            gap: 18px;
+            grid-template-rows: repeat(2, minmax(0, 1fr));
+            gap: 10px;
           }
           .prj-label {
             padding-inline: 4px;
+          }
+        }
+
+        @container (max-height: 710px) {
+          .prj .topbar {
+            height: 48px;
+          }
+          .prj-inner {
+            padding-block: 6px;
+          }
+          .prj-choice {
+            height: 44px;
+          }
+          .prj-summary {
+            margin-top: 6px;
+            padding-block: 8px;
+          }
+          .prj-label {
+            min-height: 34px;
+          }
+          .prj-item,
+          .prj-event {
+            min-height: 54px;
+            padding-block: 7px;
+          }
+        }
+        @container (max-height: 520px) {
+          .prj-summary p {
+            display: none;
+          }
+          .prj-overview {
+            max-height: 22cqh;
           }
         }
 
@@ -1557,9 +1613,11 @@
       function togglePin() {
         if (pinned.has(activeProject)) pinned.delete(activeProject)
         else pinned.add(activeProject)
-        const scroll = $(".prj-scroll").scrollTop
+        const offsets = Array.from(document.querySelectorAll(".prj-overview, .prj-list"), (list) => list.scrollTop)
+        const expanded = $(".prj-list details")?.open
         render()
-        $(".prj-scroll").scrollTop = scroll
+        if (expanded) $(".prj-list details").open = true
+        document.querySelectorAll(".prj-overview, .prj-list").forEach((list, i) => (list.scrollTop = offsets[i]))
       }
       function projectData(name) {
         const all = groups.flatMap((group) => tasks.filter((t) => t.project === name && t.group === group))
@@ -1659,21 +1717,24 @@
         const isPinned = pinned.has(name)
         return `<section class="prj">
  <div class="topbar"><h1>Projects</h1><span class="prj-week">Dec 7–13, 2026</span><span class="fill-space"></span>${ib("search", "Find a task", "findTask()")}<button class="btn primary" aria-label="Add task" onclick="newTask()">${icon("plus", 16)}<span class="prj-add-text">Add task</span></button></div>
- <div class="prj-scroll"><div class="prj-inner">
+ <div class="prj-inner">
  <div class="prj-line prj-cols"><span>Project</span><span>Tasks</span><span>Needs you</span><span>Tracked</span></div>
+ <div class="prj-overview">
  ${data.map((d) => projectChoice(d, max)).join("")}
+ </div>
  <div class="prj-summary"><div class="fill-space">
  <h2 class="row">${name}${ib(isPinned ? "unpin" : "pin", isPinned ? "Unpin project" : "Pin project", "togglePin()")}</h2>
  <p>${projectInfo[name].summary}</p>
  </div><button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}${icon("right", 14)}</button></div>
  <div class="prj-panes"><section>
  <div class="prj-label"><h3>Open tasks <small>${open.length}</small></h3><button onclick="filterBy('${name}','')">View all ${icon("arrow", 14)}</button></div>
+ <div class="prj-list" role="region" aria-label="Open tasks" tabindex="0">
  ${open.map(projectTask).join("") || '<p class="prj-blank">All tasks resolved.</p>'}
  ${resolved.length ? `<details><summary class="prj-more" style="cursor:pointer">Resolved · ${resolved.length} ${icon("down", 14)}</summary>${resolved.map(projectTask).join("")}</details>` : ""}
- </section><section>
+ </div></section><section>
  <div class="prj-label"><h3>Coming up</h3><button onclick="projectCalendar(${wk.now.day})">Calendar ${icon("arrow", 14)}</button></div>
- ${projectAgenda()}
- </section></div></div></div></section>`
+ <div class="prj-list" role="region" aria-label="Coming up" tabindex="0">${projectAgenda()}</div>
+ </section></div></div></section>`
       }
       function agentsView() {
         return `<div class="topbar"><h1 class="fill-space">Agents</h1>${ib("search", "Find a task", "findTask()")}</div><div class="directory"><div class="article">${Object.entries(
