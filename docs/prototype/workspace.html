@@ -1688,12 +1688,6 @@
       const ib = (name, label, fn) =>
         `<button class="iconbtn" aria-label="${label}" title="${label}" onclick="${fn}">${icon(name)}</button>`
       const projects = { Atlas: "#8252dc", Studio: "#239475", Personal: "#db701e" }
-      const agents = {
-        Assistant: { symbol: "star", about: "Prepares briefs, drafts replies and follows up on requests." },
-        Timekeeper: { symbol: "clock", about: "Reconstructs your day from meetings and work sessions." },
-        Planner: { symbol: "calendar", about: "Finds space for upcoming work across calendars." },
-        Developer: { symbol: "code", about: "Checks changes and brings open questions back to you." }
-      }
       const pin = (p) => `<i class="pin" style="--c:${projects[p]}"></i>`
       const groups = ["Important", "Suggested", "Scheduled", "Resolved"]
       const task = (id, title, project, agent, group, age, hint, body, sources, steps, cta, content, slot = null) => ({
@@ -1712,155 +1706,216 @@
         slot,
         logged: 0
       })
+
       const tasks = [
         task(
           "review",
-          "Prepare for the Atlas review",
+          "Set the scope for the invoice pilot",
           "Atlas",
-          "Assistant",
+          "Coordinator",
           "Important",
           "12m",
-          "Brief ready for the 2 PM meeting",
-          "Your roadmap check-in is at 2 PM today. I pulled together the latest feedback and drafted a brief with two decisions for the team.",
+          "Two date errors to discuss at 14:00",
+          "You asked me to get the workshop ready. The project thread checked 20 invoices. Two scans have both a tax date and an issue date. Can we keep those two for manual review in the pilot?",
           [
             [
-              "mail",
-              "Feedback on the new onboarding flow",
-              "Mail · 9:42 AM",
-              "The team wants a shorter sign-up flow. Can we move team invites to the end and agree on a date for the pilot?"
-            ],
-            [
-              "file",
-              "Atlas roadmap · December",
-              "Document · Yesterday",
-              "Pilot goal: let a new team reach its first workspace in under five minutes. The team has reserved December 15–18 for testing."
-            ],
-            [
-              "calendar",
-              "Roadmap check-in",
-              "Today · 2 PM",
-              "2:00–3:00 PM · Video call. Review the onboarding changes and agree on the pilot window."
-            ]
-          ],
-          ["Collect feedback and meeting notes", "Draft the review brief", "Review the two open decisions"],
-          "Review brief",
-          "Keep the workspace setup short. Invite teammates after the first project is created.\n\n1. Move team invites to the final step?\nThis removes a blocker for people trying the product alone.\n\n2. Start the pilot on December 15?\nThe next three days are available for fixes."
-        ),
-        task(
-          "sheet",
-          "Check yesterday’s timesheet",
-          "Studio",
-          "Timekeeper",
-          "Important",
-          "28m",
-          "45 minutes need your input",
-          "I found 6h 15m of work and 1h of personal time on Tuesday. An agent ran during a 45-minute gap. What were you working on between 1:15 and 2 PM?",
-          [
-            [
-              "clock",
-              "Tuesday’s activity",
-              "7h 15m",
-              "Includes 6h 15m of work and 1h of personal time. Agent runtime and breaks are excluded."
+              "chat",
+              "Your workshop brief",
+              "09:00",
+              "Show what we can deliver in two weeks. Keep the accounting integration separate and bring the failure cases."
             ],
             [
               "code",
-              "Settings migration",
-              "13:15–14:00",
-              "An agent started at 13:15. Your next message was at 14:00. No activity was recorded in between."
+              "Pilot run · 20 invoices",
+              "09:47",
+              "18 invoices matched the reference data. In samples 07 and 16 the extractor picked the tax date instead of the issue date."
+            ],
+            [
+              "calendar",
+              "Pilot scope workshop",
+              "Today · 14:00",
+              "The team needs a scope, an estimate and a decision on who handles exceptions."
             ]
           ],
-          ["Match activity to projects", "Check the unassigned time"],
+          [
+            "Ask the project thread to reproduce the failures",
+            "Collect the two exceptions",
+            "Decide what to include in the estimate"
+          ],
+          "Review brief",
+          "Pilot scope · two weeks\n\nUpload a PDF, extract the required fields and let a reviewer correct them. Flag both dates if the extractor cannot distinguish them.\n\nThe pilot stops at a reviewed export. Estimate the accounting integration separately after the workshop."
+        ),
+        task(
+          "sheet",
+          "Check Tuesday’s work logs",
+          "Studio",
+          "Time review",
+          "Important",
+          "28m",
+          "45 minutes need your input",
+          "I found 6h 15m of work and 1h of personal time. The Atlas thread ran in the background between 13:15 and 13:52. What were you doing before you came back at 14:00?",
+          [
+            ["clock", "Tuesday’s activity", "7h 15m", "6h 15m of work and 1h of personal activity. Lunch is excluded."],
+            [
+              "code",
+              "Extraction API · test run",
+              "13:15–14:00",
+              "One request at 13:15. A local agent ran for 37 minutes. You reviewed the result at 14:00. I left this interval open."
+            ]
+          ],
+          ["Match sessions to calendar events", "Check the unassigned time"],
           "Review timesheet",
           ""
         ),
         task(
           "reply",
-          "Reply about the launch date",
+          "Reply about Friday’s demo",
           "Studio",
-          "Assistant",
+          "Work inbox",
           "Important",
-          "1h",
-          "A draft is ready for your approval",
-          "The print team needs a final date before noon. I checked the calendar and drafted a reply for Friday.",
+          "2h",
+          "The support team needs an answer by noon",
+          "The team asked if Friday’s demo can include ticket creation. The demo environment only has read access. I drafted a reply offering a preview of the ticket instead.",
           [
             [
-              "mail",
-              "Final proof deadline",
-              "Mail · 9:15 AM",
-              "Can you confirm when you will have the final proof ready? We need to reserve the press."
+              "chat",
+              "Request from the support team",
+              "08:02",
+              "Can you show a new ticket appearing in the queue? We need to send the agenda by noon."
+            ],
+            [
+              "file",
+              "Demo environment notes",
+              "Tuesday",
+              "Use the sample mailbox. Show the proposed category, owner and reply. Leave the live queue untouched."
             ]
           ],
-          ["Check the production schedule", "Approve the reply"],
+          ["Check the demo environment", "Review the draft"],
           "Review draft",
-          "Friday, December 11 works for us. I’ll share the final proof by 10 AM so you can reserve the afternoon for printing."
+          "I can show the incoming message, the suggested category and the draft ticket on Friday. The demo has read-only access, so I’ll stop before creating the ticket. Does that cover what you need?"
         ),
         task(
           "audit",
-          "Check the onboarding changes",
+          "Check the extraction API",
           "Atlas",
-          "Developer",
+          "Atlas thread",
           "Suggested",
-          "2h",
-          "Two small fixes before the pilot",
-          "I checked the new screens against the feedback. Two changes would make the first visit easier.",
+          "45m",
+          "18 of 20 invoice dates matched",
+          "Both incorrect dates came from scans with two date labels. I prepared a regression case for each. Should I flag ambiguous dates for review?",
           [
             [
               "code",
-              "Onboarding walkthrough",
-              "Session · 8:30 AM",
-              "Keyboard focus goes straight to the invite field. The skip link is below the fold."
+              "Regression run",
+              "09:45",
+              "Sample 07 lists the tax date first. Sample 16 puts the issue date in the footer. The other 18 samples still pass."
             ]
           ],
-          ["Review the walkthrough", "Confirm the changes"],
+          ["Reproduce the two mismatches", "Review the proposed rule"],
           "View changes",
-          "Move focus to the workspace name. Keep the skip link visible next to the invite button."
+          "Return both dates with their page references when the labels conflict. Leave the issue date empty until the reviewer chooses one. Keep the two failing samples in the regression suite."
         ),
         task(
           "notes",
-          "Turn notes into a project update",
+          "Prepare the missing-reference example",
           "Studio",
-          "Assistant",
+          "Meeting notes",
           "Suggested",
-          "3h",
-          "Three threads cover the same milestone",
-          "I combined the design notes and two follow-up conversations into a short update.",
-          [["file", "Weekly notes", "Tuesday", "The layouts are ready. The last proof needs a final date."]],
-          ["Read the notes", "Review the update"],
-          "Review update",
-          "The design is ready. This week we are checking the final proof and confirming the press slot."
+          "Yesterday",
+          "Your follow-up from the demo rehearsal",
+          "You agreed to bring one email without a reference number. I pulled the action from the transcript and prepared a fictional message for the demo.",
+          [
+            [
+              "file",
+              "Demo rehearsal · minutes",
+              "Tue 12:30",
+              "You will prepare a message with no order number. Support will bring two examples with known references. Review them together on Friday."
+            ]
+          ],
+          ["Extract your action item", "Check the sample message"],
+          "Review example",
+          "Subject: Delivery arrived incomplete\n\nOne of the two parcels arrived today. I can’t find my order number. Can you tell me when the second parcel is due?\n\nExpected result: draft a request for a reference number before matching the message to an order."
+        ),
+        task(
+          "conflict",
+          "Resolve Thursday’s calendar clash",
+          "Atlas",
+          "Calendar desk",
+          "Important",
+          "19m",
+          "Two invitations overlap at 10:00",
+          "Your workshop now runs until 12:30. You had already accepted the pilot follow-up from 10:00 to 11:00. Should I draft a request to move it?",
+          [
+            ["calendar", "Workshop", "Thu · 08:15–12:30", "The organiser extended the workshop this morning."],
+            [
+              "calendar",
+              "Pilot follow-up",
+              "Thu · 10:00–11:00",
+              "You accepted this invitation yesterday. Only the organiser can change its time."
+            ]
+          ],
+          ["Compare both calendars", "Review the request to reschedule"],
+          "Review request",
+          "Could we move Thursday’s pilot follow-up to 14:00–15:00? I have a workshop in the morning. I’m also available after 16:00."
         ),
         task(
           "train",
-          "Plan the weekend trip",
+          "Choose a train for Saturday",
           "Personal",
-          "Planner",
+          "Morning brief",
           "Suggested",
-          "5h",
-          "Two train options for Saturday",
-          "I found two direct trains that arrive before lunch. Pick a departure and I’ll keep it in your plans.",
-          [["mail", "Weekend plans", "Yesterday", "Let’s meet at the station around noon on Saturday."]],
-          ["Compare departure times", "Choose a train"],
+          "3h",
+          "Two direct trains arrive before noon",
+          "You’re meeting at the station at noon. The later train leaves only 20 minutes for a delay. Which departure do you prefer?",
+          [
+            [
+              "mail",
+              "Saturday plans",
+              "Yesterday",
+              "Meet at the main entrance at noon. The two direct services arrive at 10:45 and 11:40."
+            ]
+          ],
+          ["Check arrival times against the calendar", "Choose a departure"],
           "Compare trains",
-          "The 8:10 train arrives at 10:45. The 9:05 arrives at 11:40. Both are direct."
+          "The 08:10 train arrives at 10:45. The 09:05 arrives at 11:40. Both are direct."
         ),
         ...[
-          ["prep", "Sketch the pilot flow", "Atlas", 2, 11],
-          ["layout", "Finish the print layout", "Studio", 3, 13],
-          ["budget", "Review monthly expenses", "Personal", 4, 10]
-        ].map(([id, title, p, day, start]) =>
+          [
+            "prep",
+            "Prepare the pilot estimate",
+            "Atlas",
+            2,
+            11,
+            "Estimate the upload, extraction and review steps separately. Bring the two ambiguous scans to the workshop."
+          ],
+          [
+            "layout",
+            "Rehearse the support demo",
+            "Studio",
+            3,
+            13,
+            "Walk through three sample emails. Show a draft ticket for each and record any missing information."
+          ],
+          [
+            "budget",
+            "Review monthly expenses",
+            "Personal",
+            4,
+            10,
+            "Compare this month’s renewals with the bank statement. Check the duplicate subscription before cancelling anything."
+          ]
+        ].map(([id, title, p, day, start, body]) =>
           task(
             id,
             title,
             p,
-            "Planner",
+            "Calendar desk",
             "Scheduled",
-            ["", "", "Today", "Thu", "Fri"][day],
-            "One hour reserved",
-            "You have an hour set aside. Start when you’re ready or move the block to another time.",
-            [
-              ["calendar", "Focus block", "1 hour", "Reserved for focused work. You can move this block from the task."]
-            ],
-            ["Reserve time", "Finish the work"],
+            "Yesterday",
+            "One hour confirmed",
+            body,
+            [["calendar", "Focus block", "1 hour", "You chose this time and confirmed it yesterday."]],
+            ["Confirm the time you chose", "Finish the work"],
             "Start task",
             "",
             { day, start, duration: 60 }
@@ -1869,14 +1924,14 @@
         {
           ...task(
             "confirm",
-            "Confirm the feedback session",
+            "Confirm Thursday’s follow-up",
             "Atlas",
-            "Planner",
+            "Calendar desk",
             "Resolved",
             "Yesterday",
             "Meeting confirmed",
-            "The team will meet on Thursday at 10 AM.",
-            [["calendar", "Feedback session", "Thu · 10 AM", "Thursday, December 10, 10–11 AM."]],
+            "You accepted the follow-up for Thursday at 10:00.",
+            [["calendar", "Pilot follow-up", "Thu · 10:00", "The follow-up was accepted before the workshop changed."]],
             ["Confirm the time"],
             "",
             ""
@@ -1884,6 +1939,7 @@
           answer: "Confirmed for Thursday"
         }
       ]
+
       let page =
           { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects", "#agents": "Agents" }[
             location.hash
@@ -1987,8 +2043,11 @@
       }
 
       const projectInfo = {
-        Atlas: { symbol: "mountain", summary: "Get the onboarding flow ready for the December 15 pilot." },
-        Studio: { symbol: "aperture", summary: "Prepare the final proof and coordinate Friday’s print launch." },
+        Atlas: { symbol: "mountain", summary: "Agree on scope and cost for a two-week invoice extraction pilot." },
+        Studio: {
+          symbol: "aperture",
+          summary: "Prepare a support assistant demo using sample emails and draft tickets."
+        },
         Personal: { symbol: "sun", summary: "Weekend plans, appointments and household finances." }
       }
       let activeProject = "Atlas"
@@ -2124,85 +2183,182 @@
  </section></div></div></section>`
       }
 
-      let activeAgent = "Assistant",
+      let activeAgent = "Coordinator",
         agentDetail = false
       const routines = {
-        Assistant: {
-          introduction: "I turn requests into meeting briefs and draft replies for your review.",
-          sources: "Mail, calendar invitations and project notes",
+        Coordinator: {
+          symbol: "star",
           color: "#7040b6",
           pale: "#f0e9fc",
           runtime: "Cloud bot",
-          frequency: "Every hour",
-          next: "11:00",
+          frequency: "Weekdays · 3 checks",
+          next: "13:00",
+          about: "I turn voice notes into tasks and follow up with the right bot or project thread.",
+          focus:
+            "You asked for a plan for the 14:00 invoice workshop. I sent the technical questions to the Atlas thread and kept the decision about scope here. The workshop is already in your calendar.",
+          sources:
+            "Your dictation, open tasks, project notes and summaries returned by local threads. I ask the work inbox thread for context when a decision depends on a work message.",
           checks: [
-            "Check incoming requests against the calendar.",
-            "Prepare a brief or draft when a response is due.",
-            "Leave decisions for you before sending anything."
+            "At 09:00, 13:00 and 17:00, check what changed since my last pass. Look for an existing task before creating another one from a voice note.",
+            "Separate your own commitments from requests for other people. Keep the original phrasing and leave the due date blank unless you gave one.",
+            "Send calendar questions to Calendar desk. Ask Work inbox for a summary of a work conversation. Pass technical work to the existing project thread with the expected result and a way to verify it.",
+            "Read the replies and combine related findings into one decision. Attach the brief and identify exactly what is waiting on you. If there is no decision, leave the result on the task.",
+            "On Fridays at 15:00, group duplicate or stale tasks for review. Close only the ones you select."
           ],
           activity: [
-            ["file", "Prepared the Atlas review brief", "10:18", "review"],
-            ["mail", "Drafted a reply about the print deadline", "09:30", "reply"],
-            ["chat", "Combined three threads into one update", "07:30", "notes"]
+            ["file", "Combined the trial results and workshop questions into one brief", "10:18", "review"],
+            ["chat", "Received the test results from the Atlas thread", "09:47", "audit"],
+            ["code", "Passed the invoice samples to the existing project thread", "09:04", "audit"],
+            ["tasks", "Matched your voice note to the 14:00 workshop", "09:00", "review"]
           ]
         },
-        Timekeeper: {
-          introduction: "I match sessions to projects and flag gaps without counting unattended agent time.",
-          sources: "Calendar, work sessions and conversation history",
+        "Time review": {
+          symbol: "clock",
           color: "#9f5919",
           pale: "#ffefdd",
           runtime: "Local thread",
-          frequency: "Weekdays",
-          next: "16:30",
+          frequency: "On demand",
+          next: "",
+          about: "I reconstruct work from conversations, calendar entries and local sessions. You confirm the result.",
+          focus:
+            "Tuesday has 6h 15m of work and 1h of personal activity. Between 13:15 and 14:00 the project agent was running. I have no evidence of what you did during that interval.",
+          sources:
+            "A local export of thread messages, coding sessions and calendar entries. Project mappings and corrections come from your reporting notes. I keep full transcripts on the computer.",
           checks: [
-            "Match calendar entries with your messages and sessions.",
-            "Count overlapping intervals once. Exclude unattended agent time.",
-            "Flag gaps and prepare a daily timesheet for review."
+            "Read the requested dates and the last confirmed entries. Parse the session exports from each machine and match each native session to its parent thread.",
+            "Build a single timeline. Include discussions, workshop preparation and document reviews even when no code changed. Treat a prompt as evidence of activity, not a timer.",
+            "Compare the timeline with meetings. Count overlapping evidence once. If a conversation continued on a different project while an agent was running, attribute your time to that conversation.",
+            "Group related short exchanges under one activity. Keep their durations separate from any unexplained gaps. Show the underlying timestamps when the gap needs a decision.",
+            "Prepare a draft by project. Exclude breaks, personal time and unattended runs. Leave the period open for your review."
           ],
           activity: [
-            ["clock", "Flagged a 45-minute gap in Tuesday’s timesheet", "10:02", "sheet"],
-            ["code", "Excluded 37 minutes of background activity", "10:01", "sheet"],
-            ["calendar", "Matched Tuesday’s meetings and work sessions", "10:00", "sheet"]
+            ["clock", "Left 13:15–14:00 unassigned for your review", "10:02", "sheet"],
+            ["code", "Matched the local run to its parent thread and excluded 37 minutes", "10:01", "sheet"],
+            ["chat", "Found two planning discussions with no code changes", "10:00", "sheet"]
           ]
         },
-        Planner: {
-          introduction: "I look for free slots across calendars and check for conflicts before suggesting a time.",
-          sources: "Calendars, task estimates and deadlines",
+        "Work inbox": {
+          symbol: "inbox",
+          color: "#265ca0",
+          pale: "#e2effd",
+          runtime: "Local thread",
+          frequency: "Weekday mornings",
+          next: "Tomorrow 08:00",
+          about: "I read work messages on your computer and bring back the requests that need a reply.",
+          focus:
+            "The team needs a decision on Friday’s demo before noon. I checked the calendar and drafted a reply. The original conversation stays in the work mailbox.",
+          sources:
+            "The work mail and chat connectors available to this thread, plus calendar invitations. Other bots receive only the summary needed for the task.",
+          checks: [
+            "Read new messages since the last check and look for direct questions, changed deadlines and commitments you made.",
+            "Check the rest of each conversation before raising a request. Skip one that someone already answered. Group the email and chat follow-up if they ask for the same thing.",
+            "Write a short summary with the deadline and a pointer back to the original. Draft a reply when there is enough context and leave sending it to you."
+          ],
+          activity: [
+            ["mail", "Drafted a reply about Friday’s demo", "08:09", "reply"],
+            ["chat", "Matched the chat reminder to the original email", "08:06", "reply"],
+            ["file", "Sent the workshop constraints to Coordinator", "08:03", "review"]
+          ]
+        },
+        "Calendar desk": {
+          symbol: "calendar",
           color: "#147259",
           pale: "#dcf5ec",
           runtime: "Cloud bot",
-          frequency: "Every 30 minutes",
-          next: "11:00",
+          frequency: "Weekdays · 2 checks",
+          next: "16:30",
+          about: "I flag calendar conflicts, unanswered invitations and short workdays. You choose when to work.",
+          focus:
+            "Your 11:00 preparation block is confirmed. Thursday’s workshop overlaps the 10:00 follow-up. Both invitations are still on the calendar.",
+          sources:
+            "Work, studio and personal calendars in ras, your confirmed work blocks, open tasks and daily reporting target.",
           checks: [
-            "Compare open tasks with available time across calendars.",
-            "Check for conflicts, including hidden calendars.",
-            "Suggest time slots for your review."
+            "At 16:30, compare previous workdays with your daily target. On Monday include the previous Friday. Report the date, recorded hours and shortfall together.",
+            "At 18:00, check finished blocks whose tasks are still open. Ask whether each is done or needs more work. If it needs more work, record the remaining estimate.",
+            "Check tomorrow’s calendars for conflicts and unanswered invitations. Include them in the same message. Stay quiet if nothing needs attention.",
+            "For a requested change, show the exact time before writing it. Never choose a work block for you or answer an invitation without your confirmation."
           ],
           activity: [
-            ["calendar", "Checked the next available work blocks", "10:30"],
-            ["mail", "Compared two departure times for Saturday", "05:30", "train"],
-            ["check", "Recorded the feedback session confirmation", "Yesterday", "confirm"]
+            ["calendar", "Flagged two overlapping invitations for Thursday at 10:00", "10:11", "conflict"],
+            ["check", "Recorded the 11:00 preparation block you confirmed", "09:12", "prep"],
+            ["calendar", "Recorded your reply to Thursday’s invitation", "Yesterday", "confirm"]
           ]
         },
-        Developer: {
-          introduction: "I check changes against project briefs and bring you the decisions that remain.",
-          sources: "Project briefs, code reviews and test results",
+        "Atlas thread": {
+          symbol: "code",
           color: "#2859a7",
           pale: "#e3efff",
           runtime: "Local thread",
           frequency: "On demand",
           next: "",
+          about:
+            "I keep the technical history of the invoice pilot and test proposed changes against the same sample set.",
+          focus:
+            "The baseline run read 18 of 20 invoices correctly. Two scans contain both a tax date and an issue date. I prepared a review rule and left the choice with you.",
+          sources:
+            "The project brief, local sample documents, saved test results and review comments in this project thread.",
           checks: [
-            "Review the latest changes against the project brief.",
-            "Check the result and collect supporting notes.",
-            "Ask for a decision on unresolved changes."
+            "Read the latest handoff and compare it with the agreed pilot scope. Ask for the missing result if the request has no acceptance criteria.",
+            "Reproduce the reported case on a local sample. Record which inputs changed the result and which still need a manual check.",
+            "Return the result, the failing examples and a recommended next step to Coordinator. Leave publication and deployment for a separate decision."
           ],
           activity: [
-            ["code", "Found two changes for the onboarding flow", "08:30", "audit"],
-            ["file", "Compared the walkthrough with the feedback", "08:26", "audit"]
+            ["code", "Reproduced both date mismatches on scanned invoices", "09:45", "audit"],
+            ["file", "Compared 20 samples against the expected values", "09:38", "audit"],
+            ["chat", "Received the workshop question from Coordinator", "09:04", "review"]
+          ]
+        },
+        "Meeting notes": {
+          symbol: "file",
+          color: "#995036",
+          pale: "#fae9e1",
+          runtime: "Cloud bot",
+          frequency: "Weekdays · 3 checks",
+          next: "12:30",
+          about: "I turn meeting transcripts into minutes and extract the follow-ups you own.",
+          focus:
+            "The support demo still needs one example with a missing reference number. You agreed to prepare the example. The team will supply the remaining test cases.",
+          sources: "Shared meeting transcripts, calendar entries, saved minutes and the existing task list.",
+          checks: [
+            "At 12:30, 16:00 and 19:00, find recent transcripts that do not already have minutes.",
+            "Read the full transcript. Capture decisions, unresolved questions and actions with their owners and deadlines. Leave uncertain details open.",
+            "Create a task only for your own action items. Keep the other commitments in the minutes. Link the task to the relevant passage."
+          ],
+          activity: [
+            ["tasks", "Extracted your action item for Friday’s demo", "Yesterday", "notes"],
+            ["file", "Saved the review notes and two team commitments", "Yesterday", "notes"]
+          ]
+        },
+        "Morning brief": {
+          symbol: "sun",
+          color: "#935d15",
+          pale: "#fff0cd",
+          runtime: "Cloud bot",
+          frequency: "Weekdays · 2 checks",
+          next: "17:00",
+          about: "I prepare a morning brief and track personal requests, renewals and unanswered mail.",
+          focus:
+            "Your Saturday plans require a train that arrives before noon. I found two departures and kept the booking open for you.",
+          sources:
+            "Personal mail, calendar and outstanding reminders. Work requests come from the summaries already in ras.",
+          checks: [
+            "At 07:30, gather today’s appointments, overdue personal requests and decisions that need an answer. Include travel time when it matters.",
+            "At 17:00, check for replies and receipts. Drop requests that are already settled. Keep newsletters and automatic notifications out of the brief.",
+            "On the first of the month, look ahead for renewals. Show the amount and renewal date. Leave purchases and cancellations to you."
+          ],
+          activity: [
+            ["mail", "Added two Saturday departures to your morning brief", "07:30", "train"],
+            ["calendar", "Matched the arrival times to your noon appointment", "07:30", "train"]
           ]
         }
       }
+      const agents = Object.fromEntries(
+        Object.entries(routines).map(([name, { symbol, about, focus, sources }]) => [
+          name,
+          { symbol, about, focus, sources }
+        ])
+      )
+
       function agentWork(name) {
         const own = tasks.filter((t) => t.agent === name)
         const open = groups.slice(0, -1).flatMap((group) => own.filter((t) => t.group === group))
@@ -2319,8 +2475,12 @@
           agentUpdate(task, `Picked up your answer to “${task.title}”`, "check")
         }
         const changed = updateOwnProfile({
-          about: routine.introduction,
-          focus: open.length ? open.map((t) => t.title).join("\n") : "No open tasks.",
+          about: routine.about,
+          focus: pending.length
+            ? open.length
+              ? open.map((t) => t.title).join("\n")
+              : "I picked up your last answer. No open tasks remain."
+            : agents[activeAgent].focus,
           sources: routine.sources
         })
         render()
@@ -2664,7 +2824,7 @@
           )
           return
         }
-        const draft = t.id === "reply"
+        const draft = t.id === "reply" || t.id === "conflict"
         modal(
           t.cta,
           draft
@@ -2711,7 +2871,7 @@
         const t = current()
         t.slot = null
         t.sources = t.sources.filter(([kind, title]) => kind !== "calendar" || title !== "Focus block")
-        if (t.agent === "Planner" && !t.content) {
+        if (t.agent === "Calendar desk" && !t.content) {
           t.hint = "Choose a new time"
           t.body = "You removed this block from your calendar. Choose a new time or start the work now."
           t.steps = ["Finish the work"]
@@ -2824,7 +2984,7 @@
       function placeTask(target, slot) {
         if (!target.slot) target.oldGroup = target.group
         target.slot = slot
-        if (target.agent === "Planner" && !target.content) {
+        if (target.agent === "Calendar desk" && !target.content) {
           target.body = "You have time set aside. Start when you’re ready or move the block."
           target.steps = ["Reserve time", "Finish the work"]
           target.sources = target.sources.filter(([, title]) => title !== "Focus block")
@@ -3476,8 +3636,8 @@
         span: (e) => wk.fmtTime(e.start) + " – " + wk.fmtTime(e.start + e.duration / 60),
         meetings: [
           { id: "kickoff", day: 0, title: "Pilot week", project: "Atlas", allDay: true },
-          { id: "proof", day: 3, title: "Proof deadline", project: "Studio", allDay: true },
-          { id: "send", day: 4, title: "Launch day", project: "Studio", allDay: true },
+          { id: "proof", day: 3, title: "Demo rehearsal", project: "Studio", allDay: true },
+          { id: "send", day: 4, title: "Support demo", project: "Studio", allDay: true },
           { id: "birthday", day: 6, title: "Birthday", project: "Personal", allDay: true },
           { id: "focus-mon", day: 0, start: 8.25, duration: 210, title: "Studio time", project: "Studio" },
           {
@@ -3573,10 +3733,10 @@
             day: 2,
             start: 14,
             duration: 60,
-            title: "Roadmap check-in",
+            title: "Pilot scope workshop",
             project: "Atlas",
             place: "Video call",
-            note: "Review the onboarding changes and agree on the pilot window.",
+            note: "Agree on the review step for ambiguous dates and the pilot estimate.",
             related: "review"
           },
           {
@@ -3593,11 +3753,11 @@
             day: 3,
             start: 10,
             duration: 60,
-            title: "Feedback session",
+            title: "Pilot follow-up",
             project: "Atlas",
             place: "Meeting room 2",
-            note: "Go through recent user feedback.",
-            related: "confirm"
+            note: "Review the pilot estimate and open questions.",
+            related: "conflict"
           },
           {
             id: "lunch-4",
@@ -4471,11 +4631,15 @@
           id: "b",
           time: "09:30–11:45",
           p: "Atlas",
-          title: "Onboarding flow",
+          title: "Document upload",
           min: 135,
           ev: [
-            ["pencil", "Design editor · focused session", "09:32–11:41 · active input"],
-            ["arrow", "Thread: Simplify the first-run steps", "6 messages from you"]
+            [
+              "pencil",
+              "Upload screen · project thread",
+              "09:32–11:41 · reviewed the form and previewed the upload flow"
+            ],
+            ["arrow", "Session · Validate uploaded documents", "6 messages from you"]
           ]
         },
         {
@@ -4493,8 +4657,8 @@
           title: "Review and replies",
           min: 45,
           ev: [
-            ["arrow", "Thread: Feedback on the print layout", "4 replies from you, last at 13:14"],
-            ["pencil", "Document editor · session", "12:34–13:12"]
+            ["arrow", "Thread · Support demo", "4 replies from you, last at 13:14"],
+            ["pencil", "Draft reply · session", "12:34–13:12"]
           ]
         },
         {
@@ -4504,7 +4668,7 @@
           title: "Unassigned time",
           min: 45,
           ev: [
-            ["chat", "Settings migration · thread", "You sent a request at 13:15. Your next message was at 14:00."],
+            ["chat", "Extraction API · thread", "You sent a request at 13:15. Your next message was at 14:00."],
             ["code", "Agent session · 37m", "13:15–13:52 · background activity, excluded from work hours."],
             ["calendar", "No meeting scheduled", "Your calendar was free from 13:15 to 14:00."]
           ]
@@ -4513,18 +4677,18 @@
           id: "e",
           time: "14:00–16:45",
           p: "Atlas",
-          title: "Settings migration",
+          title: "Extraction API",
           min: 165,
           ev: [
-            ["arrow", "Thread: Migrate the settings screen", "You reviewed the changes and sent 9 messages"],
-            ["pencil", "Code editor · focused session", "14:05–16:40"]
+            ["arrow", "Thread · Review extracted fields", "You reviewed the changes and sent 9 messages"],
+            ["pencil", "Regression tests · local session", "14:05–16:40"]
           ]
         },
         {
           id: "f",
           time: "16:45–17:45",
           p: "Personal",
-          title: "Portfolio notes",
+          title: "Study notes",
           min: 60,
           ev: [["pencil", "Notes · session", "16:48–17:44 · active input"]]
         }
@@ -4535,9 +4699,9 @@
           id: "todayFlow",
           time: "09:30–10:30",
           p: "Atlas",
-          title: "Onboarding flow · in progress",
+          title: "Pilot scope · in progress",
           min: 60,
-          ev: [["chat", "Onboarding flow", "Five messages from you between 09:30 and 10:30."]]
+          ev: [["chat", "Pilot scope", "Five messages about the scope and the sample set between 09:30 and 10:30."]]
         }
       ]
       function tsFmt(m) {
