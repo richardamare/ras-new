@@ -13,8 +13,8 @@
       #portal button {
         cursor: pointer;
       }
-      #portal:has(.prj),
-      [data-slot="sidebar-wrapper"]:has(.prj) {
+      #portal:has(.prj, .crew),
+      [data-slot="sidebar-wrapper"]:has(.prj, .crew) {
         min-height: 0;
       }
       #app {
@@ -1008,24 +1008,345 @@
           }
         }
 
-        .directory {
-          overflow: auto;
-          padding: 16px 28px 40px;
+        .crew {
+          container-type: size;
           flex: 1;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          background: var(--card);
+          font-size: 13px;
         }
-        .directory .article {
-          max-width: 880px;
+        .crew .topbar {
+          height: 60px;
+          padding: 0 20px;
+          border-bottom: 1px solid var(--line);
+          background: var(--background);
+          gap: 10px;
         }
-        .directory section {
+        .crew h1 {
+          font-size: 20px;
+        }
+        .crew .btn {
+          min-height: 32px;
+          line-height: 1.35;
+          padding: 6px 11px;
+          gap: 6px;
+          font-weight: 500;
+          border-radius: var(--radius);
+        }
+        .crew-grid {
+          min-height: 0;
+          flex: 1;
+          display: grid;
+          grid-template-columns: clamp(240px, 27%, 335px) minmax(0, 1fr);
+        }
+        .crew-nav {
+          overflow: auto;
+          overscroll-behavior: contain;
+          scrollbar-width: thin;
+          padding: 0 12px 12px;
+          border-right: 1px solid var(--line);
+        }
+        .crew-label {
+          font-size: 12px;
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          color: var(--muted);
+          font-weight: 500;
+          margin: 24px 12px 9px;
+        }
+        .crew-choice,
+        .crew-identity,
+        .crew-mode,
+        .crew-log,
+        .crew-overview {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+        }
+        .crew-choice {
+          width: 100%;
+          border-radius: 8px;
+          min-height: 68px;
+          padding: 12px;
+          text-align: left;
+          margin-bottom: 3px;
+        }
+        .crew-choice[aria-pressed="true"],
+        .crew .crew-choice[aria-pressed="true"]:hover {
+          background: var(--sel);
+          color: var(--primary);
+        }
+        .crew-choice b {
+          font-size: 14px;
+          letter-spacing: -0.15px;
+        }
+        .crew-choice small {
+          display: block;
+          margin-top: 3px;
+        }
+        .crew-count {
+          font-size: 12px;
+          font-weight: 550;
+          color: var(--primary);
+        }
+        .crew-symbol {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          background: var(--pale);
+          color: var(--ink-color);
+        }
+        .crew-identity .crew-symbol {
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
+        }
+        .crew-detail {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          min-width: 0;
+          padding: 24px clamp(22px, 3vw, 48px) 16px;
+        }
+        .crew-identity h2 {
+          font-size: 22px;
+          letter-spacing: -0.75px;
+        }
+        .crew-identity small {
+          display: block;
+          margin-top: 2px;
+          line-height: 1.55;
+        }
+        .crew-mode {
+          gap: 7px;
+          flex-wrap: wrap;
+          font-size: 12px;
+          margin: 18px 0 16px;
+          color: var(--muted);
+        }
+        .crew-mode .sep {
+          height: 13px;
+        }
+        .crew-overview {
+          color: var(--primary);
+          justify-content: space-between;
+          padding: 11px 14px;
+          background: var(--sel);
+          border-radius: 8px;
+          font-size: 12px;
+          font-weight: 500;
+        }
+        .crew-overview small {
+          color: var(--muted);
+          display: block;
+          font-weight: 400;
+          margin-top: 2px;
+        }
+        .crew-overview .btn {
+          background: var(--card);
+        }
+        .crew-section {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          flex: 1;
+          margin-top: 12px;
+        }
+        .crew-section .prj-label {
+          flex: none;
+        }
+        .crew-section .prj-item {
+          min-height: 61px;
+          padding: 10px 4px;
+          gap: 12px;
+        }
+        .crew-section .prj-item b {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .crew-section .prj-item small {
+          margin-top: 3px;
+        }
+        .crew-section .crew-status {
+          white-space: nowrap;
+          margin: 0;
+          color: var(--muted);
+          font-size: 12px;
+        }
+        .crew-status.important {
+          color: var(--primary);
+          font-weight: 500;
+        }
+        .crew-log {
+          width: 100%;
+          text-align: left;
+          padding: 11px 4px;
+          gap: 12px;
+          min-height: 48px;
+        }
+        .crew-log + .crew-log {
           border-top: 1px solid var(--line);
-          margin: 22px 0;
         }
-        .directory h2 {
-          margin: 16px 0 5px;
+        .crew-log-icon {
+          width: 26px;
+          height: 26px;
+          display: grid;
+          place-items: center;
+          border-radius: 50%;
+          background: var(--secondary);
+          color: var(--muted);
+          flex: none;
         }
-        .directory .item {
-          margin-top: 4px;
+        .crew-log small {
+          white-space: nowrap;
         }
+        .crew-back {
+          display: none;
+        }
+        .crew-byline {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          border-radius: 6px;
+        }
+        .crew-byline:hover {
+          color: var(--primary);
+        }
+        .crew-detail .prj-list:focus-visible,
+        .crew-nav:focus-visible {
+          outline: 2px solid var(--primary);
+          outline-offset: -2px;
+        }
+        @container (max-width:850px) {
+          .crew-grid {
+            grid-template-columns: 210px minmax(0, 1fr);
+          }
+          .crew-nav {
+            padding-inline: 7px;
+          }
+          .crew-choice {
+            padding: 9px 8px;
+            gap: 8px;
+          }
+          .crew-choice b {
+            font-size: 13px;
+          }
+          .crew-choice small {
+            font-size: 11px;
+          }
+          .crew-symbol {
+            width: 30px;
+            height: 30px;
+          }
+          .crew-detail {
+            padding: 18px 16px 10px;
+          }
+          .crew-identity {
+            flex-wrap: wrap;
+          }
+          .crew-identity h2 {
+            font-size: 19px;
+          }
+          .crew-identity .crew-symbol {
+            width: 37px;
+            height: 37px;
+          }
+          .crew-mode {
+            margin: 12px 0;
+            gap: 6px;
+            font-size: 11px;
+          }
+          .crew-mode .sep {
+            margin-inline: 2px;
+          }
+          .crew-section .prj-item {
+            min-height: 55px;
+            gap: 7px;
+          }
+          .crew-overview {
+            padding: 10px;
+            gap: 6px;
+          }
+          .crew-overview .btn {
+            font-size: 12px;
+            padding: 6px;
+          }
+          .crew-log {
+            font-size: 12px;
+            gap: 8px;
+          }
+        }
+        @container (max-width:610px) {
+          .crew-grid {
+            grid-template-columns: 1fr;
+          }
+          .crew-grid:not(.show-agent) .crew-detail,
+          .crew-grid.show-agent .crew-nav {
+            display: none;
+          }
+          .crew-back {
+            display: flex;
+          }
+          .crew-nav {
+            border: 0;
+          }
+          .crew-detail {
+            padding-top: 12px;
+          }
+          .crew-mode {
+            font-size: 11px;
+          }
+          .crew-identity .crew-symbol {
+            display: none;
+          }
+          .crew .topbar {
+            padding: 0 12px;
+          }
+          .crew .topbar h1 {
+            font-size: 17px;
+          }
+          .crew .topbar small {
+            font-size: 11px;
+          }
+          .crew .crew-status {
+            font-size: 11px;
+          }
+          .crew-log-icon {
+            display: none;
+          }
+        }
+        @container (max-height:630px) {
+          .crew .topbar {
+            height: 46px;
+          }
+          .crew-detail {
+            padding-block: 10px;
+          }
+          .crew-mode {
+            margin: 8px 0;
+          }
+          .crew-section {
+            margin-top: 4px;
+          }
+          .crew-section .prj-label {
+            min-height: 34px;
+          }
+          .crew-overview {
+            padding: 6px 9px;
+          }
+          .crew-identity small,
+          .crew-overview small {
+            display: none;
+          }
+        }
+
         @media (min-width: 1600px) {
           .item {
             padding: 17px 14px;
@@ -1168,12 +1489,6 @@
             min-width: 90%;
             scroll-snap-align: start;
           }
-          .directory {
-            padding: 8px 14px 45px;
-          }
-          .directory .row {
-            flex-wrap: wrap;
-          }
           .back-link span,
           .tools .sep,
           .tools .crumb .pin {
@@ -1248,6 +1563,7 @@
     </div>
     <script>
       const paths = {
+        mail: "M2 5h20v14H2zM2 5l10 8L22 5",
         location: "M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
         video: "M2 5h14v14H2zM16 10l6-4v12l-6-4",
         expand: "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
@@ -1500,7 +1816,9 @@
         }
       ]
       let page =
-          { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects" }[location.hash] || "Tasks",
+          { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects", "#agents": "Agents" }[
+            location.hash
+          ] || "Tasks",
         selected = "review",
         tab = "All",
         peek = false,
@@ -1582,7 +1900,7 @@
  ${ib("left", "Previous task", "stepTask(-1)")}${ib("right", "Next task", "stepTask(1)")}
  <span class="sep"></span>${!done ? ib("check", "Complete task", "completeTask()") : ""}${ib("more", "Task options", "moreTask()")}${focused ? "" : ib("expand", "Focus on task", "switchLayout('Focus')")}</div>
  <div class="read"><div class="article">
- <div class="agent"><span class="emblem">${icon(symbol, 16)}</span>${t.agent}<span class="dim">·</span><span class="dim">${t.age === "Yesterday" ? t.age : t.age === "Now" ? "Just now" : t.age.endsWith("m") || t.age.endsWith("h") ? t.age + " ago" : t.age}</span></div>
+ <div class="agent">${agents[t.agent] ? `<button class="crew-byline" onclick="showAgent('${t.agent}')"><span class="emblem">${icon(symbol, 16)}</span>${t.agent}</button>` : `<span class="emblem">${icon(symbol, 16)}</span>You`}<span class="dim">·</span><span class="dim">${t.age === "Yesterday" ? t.age : t.age === "Now" ? "Just now" : t.age.endsWith("m") || t.age.endsWith("h") ? t.age + " ago" : t.age}</span></div>
  <h1>${esc(t.title)}</h1><p class="summary">${esc(t.body)}</p>
  ${t.slot ? `<button style="margin-top:12px;color:var(--primary)" class="btn" onclick="seeSlot()">${icon("calendar", 16)}${slotText(t.slot)}</button>` : ""}
  ${t.sources.length ? `<div class="caption">Sources <small>${t.sources.length}</small></div><div class="sources">${t.sources.map(([type, name, when], i) => `<button class="source" onclick="evidence(${i})">${sourceIcon(type)}<span class="fill-space ell">${esc(name)}</span><small>${esc(when)}</small>${icon("right", 14)}</button>`).join("")}</div>` : ""}
@@ -1736,22 +2054,184 @@
  <div class="prj-list" role="region" aria-label="Coming up" tabindex="0">${projectAgenda()}</div>
  </section></div></div></section>`
       }
-      function agentsView() {
-        return `<div class="topbar"><h1 class="fill-space">Agents</h1>${ib("search", "Find a task", "findTask()")}</div><div class="directory"><div class="article">${Object.entries(
-          agents
+
+      let activeAgent = "Assistant",
+        agentDetail = false
+      const routines = {
+        Assistant: {
+          color: "#7040b6",
+          pale: "#f0e9fc",
+          runtime: "Cloud bot",
+          frequency: "Every hour",
+          next: "11:00",
+          checks: [
+            "Check incoming requests against the calendar.",
+            "Prepare a brief or draft when a response is due.",
+            "Leave decisions for you before sending anything."
+          ],
+          activity: [
+            ["file", "Prepared the Atlas review brief", "10:18", "review"],
+            ["mail", "Drafted a reply about the print deadline", "09:30", "reply"],
+            ["chat", "Combined three threads into one update", "07:30", "notes"]
+          ]
+        },
+        Timekeeper: {
+          color: "#9f5919",
+          pale: "#ffefdd",
+          runtime: "Local thread",
+          frequency: "Weekdays",
+          next: "16:30",
+          checks: [
+            "Match calendar entries with your messages and sessions.",
+            "Count overlapping intervals once. Exclude unattended agent time.",
+            "Flag gaps and prepare a daily timesheet for review."
+          ],
+          activity: [
+            ["clock", "Flagged a 45-minute gap in Tuesday’s timesheet", "10:02", "sheet"],
+            ["code", "Excluded 37 minutes of background activity", "10:01", "sheet"],
+            ["calendar", "Matched Tuesday’s meetings and work sessions", "10:00", "sheet"]
+          ]
+        },
+        Planner: {
+          color: "#147259",
+          pale: "#dcf5ec",
+          runtime: "Cloud bot",
+          frequency: "Every 30 minutes",
+          next: "11:00",
+          checks: [
+            "Compare open tasks with available time across calendars.",
+            "Check for conflicts, including hidden calendars.",
+            "Suggest time slots for your review."
+          ],
+          activity: [
+            ["calendar", "Checked the next available work blocks", "10:30"],
+            ["mail", "Compared two departure times for Saturday", "05:30", "train"],
+            ["check", "Recorded the feedback session confirmation", "Yesterday", "confirm"]
+          ]
+        },
+        Developer: {
+          color: "#2859a7",
+          pale: "#e3efff",
+          runtime: "Local thread",
+          frequency: "On demand",
+          next: "",
+          checks: [
+            "Review the latest changes against the project brief.",
+            "Check the result and collect supporting notes.",
+            "Ask for a decision on unresolved changes."
+          ],
+          activity: [
+            ["code", "Found two changes for the onboarding flow", "08:30", "audit"],
+            ["file", "Compared the walkthrough with the feedback", "08:26", "audit"]
+          ]
+        }
+      }
+      function agentWork(name) {
+        const own = tasks.filter((t) => t.agent === name)
+        const open = groups.slice(0, -1).flatMap((group) => own.filter((t) => t.group === group))
+        return {
+          name,
+          open,
+          needs: open.filter((t) => t.group === "Important").length,
+          pending: own.filter((t) => t.awaitingPickup)
+        }
+      }
+      function agentUpdate(t, message, symbol) {
+        const routine = routines[t.agent]
+        if (routine) routine.activity.unshift([symbol, message, "Now", t.id])
+      }
+      function queueAnswer(t) {
+        if (!routines[t.agent]) return
+        t.awaitingPickup = true
+        agentUpdate(t, `You answered “${t.title}”`, "reply")
+      }
+      function showAgent(name) {
+        activeAgent = name
+        agentDetail = true
+        go("Agents")
+      }
+      function showAgentTask(id) {
+        agent = activeAgent
+        project = ""
+        tab = "All"
+        page = "Tasks"
+        openTask(id)
+      }
+      function agentSymbol(name, size = 19) {
+        const routine = routines[name]
+        return `<span class="crew-symbol" style="--ink-color:${routine.color};--pale:${routine.pale}">${icon(agents[name][0], size)}</span>`
+      }
+      function agentRow({ name, needs, open, pending }) {
+        const detail = pending.length
+          ? "Answer queued"
+          : open.length
+            ? `${open.length} open ${open.length === 1 ? "task" : "tasks"}`
+            : "All caught up"
+        return `<button class="crew-choice" aria-label="Show ${name}" aria-pressed="${name === activeAgent}" onclick="showAgent('${name}')">${agentSymbol(name)}
+ <span class="fill-space"><b>${name}</b><small>${detail}</small></span>${needs ? `<span class="crew-count">${needs}</span>` : ""}</button>`
+      }
+      function agentRoutine() {
+        const r = routines[activeAgent]
+        modal(
+          activeAgent + " routine",
+          `<span class="dim">${r.runtime} · ${r.frequency}</span>
+ ${r.checks.map((text, i) => `<div class="row"><b>${i + 1}.</b><span>${text}</span></div>`).join("")}
+ <p class="dim small">Simulating a run only updates this demo. It reads queued answers without contacting an agent or sending anything.</p>`
         )
-          .map(([name, [symbol, description]]) => {
-            const pending = tasks.filter((t) => t.agent === name && t.group !== "Resolved")
-            return `<section><div class="row"><h2 class="row fill-space"><span class="emblem">${icon(symbol, 16)}</span>${name}</h2><button class="btn" onclick="filterBy('','${name}')">View all ${icon("right", 14)}</button></div><p class="dim">${description}</p>${
-              pending.length
-                ? pending
-                    .slice(0, 3)
-                    .map((t) => rowTask(t))
-                    .join("")
-                : '<p class="dim" style="margin-top:10px">No open tasks</p>'
-            }</section>`
-          })
-          .join("")}</div></div>`
+      }
+      function simulateRun() {
+        const { pending } = agentWork(activeAgent)
+        for (const task of pending) {
+          task.awaitingPickup = false
+          agentUpdate(task, `Picked up your answer to “${task.title}”`, "check")
+        }
+        render()
+        toast(`Simulation complete · ${pending.length} ${pending.length === 1 ? "answer" : "answers"} picked up`)
+      }
+      function agentAction({ pending, open, needs }) {
+        if (pending.length)
+          return `<div class="crew-overview"><div class="fill-space">${pending.length} ${pending.length === 1 ? "answer" : "answers"} queued<small>The agent will read your answers on its next run.</small></div><button class="btn" onclick="simulateRun()">${icon("bolt", 15)}Simulate run</button></div>`
+        if (!needs) return ""
+        const next = open[0]
+        return `<div class="crew-overview"><div class="fill-space">${needs === 1 ? "1 task needs" : needs + " tasks need"} your input<small class="ell">Up next · ${esc(next.title)}</small></div><button class="btn" onclick="showAgentTask('${next.id}')">Review next ${icon("arrow", 14)}</button></div>`
+      }
+      function agentTaskRow(t) {
+        const info = t.slot ? slotText(t.slot) : t.hint
+        const group = t.started ? "In progress" : t.group === "Important" ? "Needs you" : t.group
+        return `<button class="prj-item" onclick="showAgentTask('${t.id}')">
+ ${sourceIcon(t.sources[0]?.[0] || "user")}<span class="fill-space"><b>${esc(t.title)}</b>
+ <small class="ell">${t.project} · ${esc(info)}</small></span><span class="crew-status ${group === "Needs you" ? "important" : ""}">${group}</span>${icon("right", 15)}</button>`
+      }
+      function activityRow([type, message, time, id]) {
+        const tag = id ? "button" : "div"
+        return `<${tag} class="crew-log" ${id ? `onclick="showAgentTask('${id}')"` : ""}><span class="crew-log-icon">${icon(type, 14)}</span><span class="fill-space">${esc(message)}</span><small>${time}</small></${tag}>`
+      }
+      function agentsView() {
+        const roster = Object.keys(agents).map(agentWork)
+        const needs = roster.filter((a) => a.needs)
+        const others = roster.filter((a) => !a.needs)
+        const currentAgent = roster.find((a) => a.name === activeAgent)
+        const { name, open } = currentAgent
+        const routine = routines[name]
+        const timing = routine.next ? `Next run at ${routine.next}` : "Run manually when needed"
+        return `<section class="crew">
+ <div class="topbar">${agentDetail ? `<button aria-label="Back to agents" class="iconbtn crew-back" onclick="agentDetail=false;render()">${icon("left")}</button>` : ""}
+ <h1>Agents</h1><small>${roster.length}</small><span class="fill-space"></span>${ib("search", "Find a task", "findTask()")}</div>
+ <div class="crew-grid ${agentDetail ? "show-agent" : ""}">
+ <nav class="crew-nav" aria-label="Agents">
+ ${needs.length ? `<div class="crew-label">Needs you</div>${needs.map(agentRow).join("")}` : ""}
+ ${others.length ? `<div class="crew-label">${needs.length ? "Other agents" : "All agents"}</div>${others.map(agentRow).join("")}` : ""}
+ </nav>
+ <div class="crew-detail">
+ <div class="crew-identity">${agentSymbol(name, 23)}<div class="fill-space"><h2>${name}</h2><small>${agents[name][1]}</small></div>
+ <button class="btn" onclick="agentRoutine()">${icon("file", 15)}Routine</button></div>
+ <div class="crew-mode">${icon(routine.runtime === "Local thread" ? "code" : "agents", 15)}${routine.runtime}<i class="sep"></i>${icon("clock", 15)}${routine.frequency}<i class="sep"></i>${timing}</div>
+ ${agentAction(currentAgent)}
+ <section class="crew-section"><div class="prj-label"><h3>Open tasks <small>${open.length}</small></h3><button onclick="filterBy('','${name}')">View all ${icon("arrow", 14)}</button></div>
+ <div class="prj-list" role="region" aria-label="Open tasks" tabindex="0">${open.map(agentTaskRow).join("") || '<p class="prj-blank">All tasks resolved.</p>'}</div></section>
+ <section class="crew-section"><div class="prj-label"><h3>Recent activity</h3></div>
+ <div class="prj-list" role="region" aria-label="Recent activity" tabindex="0">${routine.activity.map(activityRow).join("")}</div></section>
+ </div></div></section>`
       }
 
       function taskView() {
@@ -1981,6 +2461,7 @@
         }
         t.group = "Resolved"
         t.answer = `Confirmed ${tsFmt(tsSums(tsReview).work)} of work`
+        queueAnswer(t)
         render()
         toast("Tuesday confirmed")
       }
@@ -1989,6 +2470,7 @@
           before = subset(),
           idx = before.indexOf(t)
         t.answer = answer
+        queueAnswer(t)
         t.logged = logged
         t.age = "Now"
         t.group = "Resolved"
