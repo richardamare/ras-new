@@ -1848,23 +1848,22 @@
         .wk-scroll {
           --ruler: clamp(54px, 4.2vw, 72px);
           --hour: clamp(48px, 5.1vh, 68px);
-          --surface: #272525;
-          --grid-rule: #ffffff20;
-          --head: #302e2e;
-          --red: #ff494f;
-          color-scheme: dark;
+          --surface: var(--card);
+          --grid-rule: var(--line);
+          --head: var(--background);
+          --red: #d82e3e;
           flex: 1;
           min-width: 0;
           overflow: auto;
           background: var(--surface);
-          color: #e7e5e5;
+          color: var(--ink);
           font:
             14px/1.25 -apple-system,
             BlinkMacSystemFont,
             "Segoe UI",
             sans-serif;
           scrollbar-width: thin;
-          scrollbar-color: #949191 #302e2e;
+          scrollbar-color: color-mix(in srgb, var(--muted) 32%, transparent) transparent;
         }
         .wk-head,
         .wk-grid {
@@ -1877,7 +1876,7 @@
           top: 0;
           z-index: 8;
           background: var(--head);
-          border-bottom: 3px solid #474444;
+          border-bottom: 3px solid var(--grid-rule);
         }
         .wk-day {
           display: flex;
@@ -1888,10 +1887,10 @@
           border-bottom: 1px solid var(--grid-rule);
           font-size: clamp(14px, 1.08vw, 18px);
           letter-spacing: -0.02em;
-          color: #e5e2e2;
+          color: var(--ink);
         }
         .wk-day.weekend {
-          color: #aaa7a7;
+          color: var(--muted);
         }
         .wk-day b {
           font: inherit;
@@ -1903,11 +1902,11 @@
           height: 1.6em;
           border-radius: 50%;
           background: var(--red);
-          color: #110f0f;
+          color: white;
           font-weight: 550;
         }
         .wk-scroll .wk-day:hover {
-          background: #ffffff0b;
+          background: var(--hover);
         }
         .wk-head .wk-gutter,
         .wk-ticks {
@@ -1915,7 +1914,7 @@
           left: 0;
           z-index: 5;
           background: var(--head);
-          color: #adaaaa;
+          color: var(--muted);
         }
         .wk-head .wk-gutter {
           display: flex;
@@ -1994,7 +1993,7 @@
           background-size: 100% var(--hour);
         }
         .wk-col.weekend {
-          background-color: #2f2d2d;
+          background-color: color-mix(in srgb, var(--secondary) 65%, var(--surface));
         }
         .wk-gap {
           position: absolute;
@@ -2006,12 +2005,12 @@
         }
         .wk-gap span {
           font-size: 10px;
-          color: #ddd;
+          color: var(--primary);
           opacity: 0;
         }
         .wk-scroll .wk-gap:hover,
         .wk-scroll .wk-gap:focus-visible {
-          background: #ffffff12;
+          background: var(--sel);
         }
         .wk-gap:hover span,
         .wk-gap:focus-visible span {
@@ -2043,10 +2042,11 @@
           inset: 3px auto 3px 3px;
           width: 3px;
           border-radius: 2px;
-          background: currentColor;
+          background: var(--tone);
         }
         .wk-event {
           container-type: inline-size;
+          box-shadow: 0 0 0 1px var(--surface);
         }
         @container (max-width: 90px) {
           .wk-event small .wk-end {
@@ -2074,7 +2074,7 @@
         .wk-event small {
           font-size: inherit;
           color: inherit;
-          opacity: 0.85;
+          opacity: 0.92;
           display: flex;
           gap: 3px;
           align-items: center;
@@ -2105,22 +2105,22 @@
         }
         .wk-scroll .wk-chip:hover,
         .wk-scroll .wk-event:hover {
-          background: color-mix(in srgb, var(--text) 13%, var(--tint));
-          box-shadow: inset 0 0 0 1px var(--text);
+          background: color-mix(in srgb, var(--tone) 9%, var(--tint));
+          box-shadow: inset 0 0 0 1px var(--tone);
         }
         .wk-scroll button:focus-visible {
-          outline: 2px solid #fff;
+          outline: 2px solid var(--primary);
           outline-offset: -2px;
         }
         .wk-event.resolved strong {
           text-decoration: line-through;
         }
         .wk-event.resolved {
-          opacity: 0.7;
+          filter: saturate(0.35);
         }
         .wk-busy {
-          background: repeating-linear-gradient(130deg, #353436, #353436 4px, #3c3a3b 4px, #3c3a3b 6px);
-          color: #c3bfc0;
+          background: repeating-linear-gradient(130deg, var(--secondary) 0 4px, var(--grid-rule) 4px 6px);
+          color: var(--muted);
           text-align: center;
           justify-content: center;
           font-size: 10px;
@@ -2130,7 +2130,7 @@
           position: absolute;
           inset-inline: 0;
           height: 1px;
-          background: #ff494f2b;
+          background: color-mix(in srgb, var(--red) 18%, transparent);
           pointer-events: none;
           z-index: 3;
         }
@@ -2146,7 +2146,7 @@
           width: 8px;
           height: 8px;
           background: var(--red);
-          box-shadow: 0 0 0 1px #272525;
+          box-shadow: 0 0 0 1px var(--surface);
           border-radius: 50%;
         }
         .wk-event,
@@ -2324,9 +2324,9 @@
     </style>
     <script>
       const calendars = {
-        Atlas: { name: "Work", tone: "#8451ef", tint: "#312250", text: "#b58bff" },
-        Studio: { name: "Studio", tone: "#3e9f85", tint: "#2e463e", text: "#92e4c5" },
-        Personal: { name: "Personal", tone: "#e37a29", tint: "#492f20", text: "#ffac6a" }
+        Atlas: { name: "Work", tone: "#8252dc", tint: "#ede5ff", text: "#51258e" },
+        Studio: { name: "Studio", tone: "#239475", tint: "#d9f3e9", text: "#115e4d" },
+        Personal: { name: "Personal", tone: "#db701e", tint: "#ffead6", text: "#8b400d" }
       }
       const calendarColors = (key) => {
         const c = calendars[key]
