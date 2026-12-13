@@ -619,6 +619,339 @@
         .lane .item:hover {
           border-color: #adc9b8;
         }
+
+        .prj {
+          container-type: inline-size;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          flex: 1;
+          background: var(--card);
+          font-variant-numeric: tabular-nums;
+        }
+        .prj .topbar {
+          height: 60px;
+          border-bottom: 1px solid var(--line);
+          background: var(--background);
+          padding: 0 20px;
+          gap: 8px;
+        }
+        .prj h1 {
+          font-size: 20px;
+        }
+        .prj .btn {
+          min-height: 32px;
+          border-radius: var(--radius);
+          padding: 6px 10px;
+          font-weight: 500;
+          line-height: 1.35;
+          gap: 6px;
+        }
+        .prj-scroll {
+          overflow: auto;
+          min-height: 0;
+          flex: 1;
+        }
+        .prj-inner {
+          max-width: 1220px;
+          margin: auto;
+          padding: 20px clamp(20px, 3vw, 48px) 42px;
+        }
+        .prj-week {
+          color: var(--muted);
+          font-size: 13px;
+          margin-left: 5px;
+        }
+        .prj-line {
+          display: grid;
+          grid-template-columns: minmax(155px, 1.3fr) minmax(95px, 0.85fr) minmax(86px, 0.8fr) minmax(155px, 1fr) 16px;
+          align-items: center;
+          text-align: left;
+          width: 100%;
+          padding: 0 15px;
+          gap: 14px;
+        }
+        .prj-cols {
+          height: 32px;
+          color: var(--muted);
+          font-size: 12px;
+        }
+        .prj-choice {
+          height: 62px;
+          font-weight: 500;
+          font-size: 13px;
+          border-radius: 8px;
+        }
+        .prj-choice[aria-pressed="true"],
+        .prj .prj-choice[aria-pressed="true"]:hover {
+          background: var(--sel);
+        }
+        .prj-choice[aria-pressed="true"] .prj-name {
+          color: var(--primary);
+        }
+        .prj-name {
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          font-size: 15px;
+          font-weight: 600;
+          letter-spacing: -0.25px;
+        }
+        .prj-mark {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 34px;
+          height: 34px;
+          border-radius: 9px;
+          color: var(--text);
+          background: var(--tint);
+        }
+        .prj-count {
+          color: var(--muted);
+          font-weight: 400;
+        }
+        .prj-hours {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+        }
+        .prj-bars {
+          display: flex;
+          align-items: end;
+          gap: 3px;
+          height: 24px;
+        }
+        .prj-bars i {
+          display: block;
+          width: 6px;
+          border-radius: 2px;
+          background: var(--tone);
+        }
+        .prj-choice > svg,
+        .prj-item > svg:last-child,
+        .prj-event > svg:last-child {
+          color: var(--muted);
+        }
+        .prj-summary {
+          display: flex;
+          align-items: flex-start;
+          gap: 14px;
+          border-top: 1px solid var(--line);
+          margin-top: 22px;
+          padding: 27px 0 24px;
+        }
+        .prj-summary h2 {
+          font-size: 24px;
+          line-height: 1.3;
+          letter-spacing: -0.8px;
+        }
+        .prj-summary p {
+          margin-top: 6px;
+          color: var(--muted);
+          font-size: 13px;
+          line-height: 1.6;
+        }
+        .prj-panes {
+          display: grid;
+          grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr);
+          gap: clamp(28px, 3.8vw, 64px);
+        }
+        .prj-panes section {
+          min-width: 0;
+        }
+        .prj-label {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          border-bottom: 1px solid var(--line);
+          min-height: 43px;
+        }
+        .prj-label h3 {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 14px;
+          letter-spacing: -0.15px;
+        }
+        .prj-label button,
+        .prj-more {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          color: var(--primary);
+          font-weight: 500;
+          font-size: 12px;
+          padding: 5px;
+          border-radius: 4px;
+        }
+        .prj-item,
+        .prj-event {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          width: 100%;
+          min-height: 70px;
+          padding: 12px 4px;
+          font-size: 13px;
+          border-bottom: 1px solid var(--line);
+        }
+        .prj-item b,
+        .prj-event b {
+          font-weight: 550;
+          line-height: 1.4;
+          overflow-wrap: anywhere;
+          display: block;
+        }
+        .prj-item small,
+        .prj-event small {
+          margin-top: 4px;
+          display: block;
+          font-size: 12px;
+        }
+        .prj-item .tagged {
+          color: var(--primary);
+        }
+        .prj-date {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 34px;
+          flex: none;
+          gap: 1px;
+          font-size: 11px;
+          color: var(--muted);
+        }
+        .prj-date strong {
+          font-size: 17px;
+          font-weight: 550;
+          color: var(--ink);
+          line-height: 1.2;
+        }
+        .prj-date.today,
+        .prj-date.today strong {
+          color: var(--primary);
+        }
+        .prj-more {
+          color: var(--muted);
+          padding: 12px 4px;
+        }
+        .prj-blank {
+          padding: 18px 4px;
+          font-size: 13px;
+          color: var(--muted);
+        }
+        .prj-time {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          width: 100%;
+          padding: 12px 4px;
+          border-bottom: 1px solid var(--line);
+          font-size: 13px;
+        }
+        .prj-time small {
+          display: block;
+          margin-top: 3px;
+        }
+        .prj .prj-item:hover,
+        .prj .prj-event:hover,
+        .prj .prj-time:hover,
+        .prj .prj-choice:hover {
+          background: var(--secondary);
+        }
+        @container (max-width:850px) {
+          .prj-inner {
+            padding: 14px 18px 30px;
+          }
+          .prj-line {
+            grid-template-columns: minmax(130px, 1fr) 84px 86px 132px 14px;
+            gap: 12px;
+            padding-inline: 10px;
+          }
+          .prj-hours {
+            gap: 10px;
+          }
+          .prj-bars {
+            gap: 2px;
+          }
+          .prj-bars i {
+            width: 5px;
+          }
+          .prj-summary {
+            padding: 19px 0 12px;
+            margin-top: 13px;
+          }
+          .prj-panes {
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            gap: 24px;
+          }
+          .prj-item,
+          .prj-event {
+            gap: 8px;
+          }
+          .prj-item > svg:last-child,
+          .prj-event > svg:last-child {
+            display: none;
+          }
+          .prj-item small,
+          .prj-event small {
+            font-size: 11px;
+          }
+        }
+        @container (max-width:590px) {
+          .prj .topbar {
+            padding: 0 12px;
+          }
+          .prj-week {
+            font-size: 11px;
+            margin: 0;
+          }
+          .prj-inner {
+            padding-inline: 10px;
+          }
+          .prj-line {
+            grid-template-columns: minmax(105px, 1fr) 78px 67px 12px;
+            gap: 6px;
+          }
+          .prj-name {
+            font-size: 13px;
+            gap: 7px;
+          }
+          .prj-name .prj-mark {
+            width: 25px;
+            height: 25px;
+            border-radius: 7px;
+          }
+          .prj-name svg {
+            width: 17px;
+          }
+          .prj-line > :nth-child(2),
+          .prj-bars,
+          .prj-add-text {
+            display: none;
+          }
+          .prj-choice {
+            height: 48px;
+          }
+          .prj-summary {
+            padding: 18px 4px 14px;
+            gap: 4px;
+          }
+          .prj-summary h2 {
+            font-size: 21px;
+          }
+          .prj-panes {
+            grid-template-columns: 1fr;
+            gap: 18px;
+          }
+          .prj-label {
+            padding-inline: 4px;
+          }
+        }
+
         .directory {
           overflow: auto;
           padding: 16px 28px 40px;
@@ -866,6 +1199,11 @@
         calendar:
           "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1",
         clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",
+        pin: "M15 3l6 6-2 2-1-1-5 5v4l-1 1-8-8 1-1h4l5-5-1-1zM8 16l-6 6",
+        unpin: "M3 3l18 18M9 11H5l-1 1 8 8 1-1v-4M8 16l-6 6M13 7l2-2-1-1 1-1 6 6-2 2-1-1-2 2",
+        mountain: "M2 19L10 4l5 9 2-4 5 10H2zM7 10l3 2 3-2",
+        aperture: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M14 2 8 12M22 9H10M19 19l-6-10M10 22l6-10M2 15h12M5 5l6 10",
+        sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
         projects: "M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z",
         agents: "M8 7h8a5 5 0 0 1 5 5v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-4a5 5 0 0 1 5-5ZM12 3v4M9 12v3m6-3v3",
         search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
@@ -908,7 +1246,7 @@
       const esc = (x) => String(x ?? "").replace(/[<>"'&]/g, (c) => `&#${c.charCodeAt(0)};`)
       const ib = (name, label, fn) =>
         `<button class="iconbtn" aria-label="${label}" title="${label}" onclick="${fn}">${icon(name)}</button>`
-      const projects = { Atlas: "#82a68c", Studio: "#9984c4", Personal: "#d6a05a" }
+      const projects = { Atlas: "#8252dc", Studio: "#239475", Personal: "#db701e" }
       const agents = {
         Assistant: ["star", "Prepares briefs, drafts replies and follows up on requests."],
         Timekeeper: ["clock", "Reconstructs your day from meetings and work sessions."],
@@ -1105,7 +1443,8 @@
           answer: "Confirmed for Thursday"
         }
       ]
-      let page = { "#calendar": "Calendar", "#timesheets": "Timesheets" }[location.hash] || "Tasks",
+      let page =
+          { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects" }[location.hash] || "Tasks",
         selected = "review",
         tab = "All",
         peek = false,
@@ -1182,7 +1521,7 @@
         const symbol = agents[t.agent]?.[0] || "user"
         return `<article class="detail">
  <div class="topbar tools">${back}
- <button class="crumb" onclick="filterBy('${t.project}','')">${pin(t.project)}<span class="ell">${t.project}</span></button>
+ <button class="crumb" onclick="showProject('${t.project}')">${pin(t.project)}<span class="ell">${t.project}</span></button>
  <span class="fill-space"></span><small>${idx + 1} of ${list.length}</small>
  ${ib("left", "Previous task", "stepTask(-1)")}${ib("right", "Next task", "stepTask(1)")}
  <span class="sep"></span>${!done ? ib("check", "Complete task", "completeTask()") : ""}${ib("more", "Task options", "moreTask()")}${focused ? "" : ib("expand", "Focus on task", "switchLayout('Focus')")}</div>
@@ -1203,18 +1542,146 @@
  ${done ? "" : `<div class="composer"><form class="entry" onsubmit="event.preventDefault();answerText(this)"><input name="message" aria-label="Reply" value="${esc(t.draft)}" oninput="current().draft=this.value;this.form.querySelector('button').disabled=!this.value.trim()" placeholder="${t.agent === "You" || t.id === "sheet" ? "Add a note…" : "Reply to " + t.agent + "…"}" autocomplete="off"><button class="iconbtn send" aria-label="Send reply" ${t.draft?.trim() ? "" : "disabled"}>${icon("send")}</button></form></div>`}
  </article>`
       }
-      function directory(isProject) {
-        const type = isProject ? "project" : "agent"
-        return `<div class="topbar"><h1 class="fill-space">${page}</h1>${ib("search", "Find a task", "findTask()")}</div><div class="directory"><div class="article">${Object.keys(
-          isProject ? projects : agents
+
+      const projectInfo = {
+        Atlas: { symbol: "mountain", summary: "Get the onboarding flow ready for the December 15 pilot." },
+        Studio: { symbol: "aperture", summary: "Prepare the final proof and coordinate Friday’s print launch." },
+        Personal: { symbol: "sun", summary: "Weekend plans, appointments and household finances." }
+      }
+      let activeProject = "Atlas"
+      const pinned = new Set(Object.keys(projects))
+      function showProject(name) {
+        activeProject = name
+        go("Projects")
+      }
+      function togglePin() {
+        if (pinned.has(activeProject)) pinned.delete(activeProject)
+        else pinned.add(activeProject)
+        const scroll = $(".prj-scroll").scrollTop
+        render()
+        $(".prj-scroll").scrollTop = scroll
+      }
+      function projectData(name) {
+        const all = groups.flatMap((group) => tasks.filter((t) => t.project === name && t.group === group))
+        const open = all.filter((t) => t.group !== "Resolved")
+        const days = Array.from({ length: 7 }, (_, i) => tsList(i).filter((e) => e.p === name))
+        const minutes = days.map((entries) => entries.reduce((sum, e) => sum + e.min, 0))
+        const total = minutes.reduce((sum, m) => sum + m, 0)
+        return {
+          name,
+          open,
+          resolved: all.filter((t) => t.group === "Resolved"),
+          needs: open.filter((t) => t.group === "Important").length,
+          days,
+          minutes,
+          total
+        }
+      }
+      function projectChoice(data, max) {
+        const { name, open, needs, total, minutes } = data
+        const selected = name === activeProject
+        const bars = minutes
+          .map(
+            (m, i) =>
+              `<i style="height:${m ? Math.max(4, Math.round((m / max) * 24)) : 2}px;opacity:${m ? 1 : 0.24}" title="${dateLabel(i)} · ${tsFmt(m)}"></i>`
+          )
+          .join("")
+        return `<button class="prj-line prj-choice" aria-label="Show ${name}" aria-pressed="${selected}" onclick="showProject('${name}')" style="${calendarColors(name)}">
+ <span class="prj-name"><span class="prj-mark">${icon(projectInfo[name].symbol, 21)}</span>${name}</span>
+ <span>${open.length}<span class="prj-count"> open</span></span>
+ <span>${needs || "–"}</span>
+ <span class="prj-hours"><span class="prj-bars" aria-hidden="true">${bars}</span>${tsFmt(total)}</span>${icon(selected ? "down" : "right", 15)}</button>`
+      }
+      function openProjectTask(id) {
+        project = activeProject
+        page = "Tasks"
+        tab = "All"
+        agent = ""
+        openTask(id)
+      }
+      function projectTask(t) {
+        const info =
+          t.answer ||
+          (t.started ? "In progress" : t.slot ? slotText(t.slot) : t.group === "Important" ? "Needs you" : "Suggested")
+        return `<button class="prj-item" onclick="openProjectTask('${t.id}')">
+ ${sourceIcon(t.sources[0]?.[0] || "user")}<span class="fill-space"><b>${esc(t.title)}</b>
+ <small class="ell">${t.agent} · <span class="${t.group === "Important" ? "tagged" : ""}">${esc(info)}</span></small></span>${icon("right", 15)}</button>`
+      }
+      function projectCalendar(day, id) {
+        wk.show(day)
+        wk.hidden.delete(activeProject)
+        go("Calendar")
+        if (id) {
+          const event = wk.reveal(id)
+          event?.classList.add("from-project")
+          event?.focus({ preventScroll: true })
+        }
+      }
+      function projectAgenda() {
+        const events = []
+        for (let day = wk.now.day; day < 7; day++) {
+          for (const e of wk.events(day)) {
+            if (e.project !== activeProject || e.history || e.task?.group === "Resolved") continue
+            if (day === wk.now.day && !e.allDay && e.start + e.duration / 60 <= wk.now.hour) continue
+            events.push(e)
+          }
+        }
+        return (
+          events
+            .map((e) => {
+              const when = e.allDay ? "All-day" : wk.span(e)
+              const note = e.task ? "Work block" : e.place
+              return `<button class="prj-event" onclick="projectCalendar(${e.day},'${e.id}')">
+ <span class="prj-date ${e.day === wk.now.day ? "today" : ""}">${wk.fmtDate(e.day, { weekday: "short" })}<strong>${wk.date(e.day).getDate()}</strong></span>
+ <span class="fill-space"><b>${esc(e.title)}</b><small>${when}${note ? " · " + esc(note) : ""}</small></span>${icon("right", 15)}</button>`
+            })
+            .join("") || '<p class="prj-blank">Nothing else scheduled this week.</p>'
         )
-          .map((k) => {
-            const all = tasks.filter((t) => t[type] === k),
-              pending = all.filter((t) => t.group !== "Resolved")
-            const detailLine = isProject
-              ? `${all.length - pending.length} of ${all.length} tasks resolved · ${pending.filter((t) => t.slot).length} scheduled`
-              : agents[k][1]
-            return `<section><div class="row"><h2 class="row fill-space">${isProject ? pin(k) : `<span class="emblem">${icon(agents[k][0], 16)}</span>`}${k}</h2><button class="btn" onclick="filterBy(${isProject ? `'${k}',''` : `'','${k}'`})">View all ${icon("right", 14)}</button></div><p class="dim">${detailLine}</p>${
+      }
+      function projectTime() {
+        const data = projectData(activeProject)
+        const days = data.days
+          .map((entries, i) => {
+            if (!entries.length) return ""
+            return `<div><h3>${dateLabel(i)} · ${tsFmt(data.minutes[i])}</h3>
+ ${entries.map((e) => `<button type="button" class="prj-time" onclick="endModal();tsShow(${i},'${e.id}')"><span class="fill-space ell">${esc(e.title)}<small>${e.time || "Logged from Tasks"}</small></span>${tsFmt(e.min)}${icon("right", 14)}</button>`).join("")}</div>`
+          })
+          .join("")
+        modal(
+          `${activeProject} · ${tsFmt(data.total)}`,
+          `<p class="dim">December 7–13, 2026 · Includes draft entries${activeProject === "Personal" ? ". Excluded from work totals." : "."}</p>${days || "No time recorded."}`
+        )
+      }
+      function projectView() {
+        const data = Object.keys(projects).map(projectData)
+        const max = Math.max(1, ...data.flatMap((d) => d.minutes))
+        const { name, open, resolved, total } = data.find((d) => d.name === activeProject)
+        const isPinned = pinned.has(name)
+        return `<section class="prj">
+ <div class="topbar"><h1>Projects</h1><span class="prj-week">Dec 7–13, 2026</span><span class="fill-space"></span>${ib("search", "Find a task", "findTask()")}<button class="btn primary" aria-label="Add task" onclick="newTask()">${icon("plus", 16)}<span class="prj-add-text">Add task</span></button></div>
+ <div class="prj-scroll"><div class="prj-inner">
+ <div class="prj-line prj-cols"><span>Project</span><span>Tasks</span><span>Needs you</span><span>Tracked</span></div>
+ ${data.map((d) => projectChoice(d, max)).join("")}
+ <div class="prj-summary"><div class="fill-space">
+ <h2 class="row">${name}${ib(isPinned ? "unpin" : "pin", isPinned ? "Unpin project" : "Pin project", "togglePin()")}</h2>
+ <p>${projectInfo[name].summary}</p>
+ </div><button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}${icon("right", 14)}</button></div>
+ <div class="prj-panes"><section>
+ <div class="prj-label"><h3>Open tasks <small>${open.length}</small></h3><button onclick="filterBy('${name}','')">View all ${icon("arrow", 14)}</button></div>
+ ${open.map(projectTask).join("") || '<p class="prj-blank">All tasks resolved.</p>'}
+ ${resolved.length ? `<details><summary class="prj-more" style="cursor:pointer">Resolved · ${resolved.length} ${icon("down", 14)}</summary>${resolved.map(projectTask).join("")}</details>` : ""}
+ </section><section>
+ <div class="prj-label"><h3>Coming up</h3><button onclick="projectCalendar(${wk.now.day})">Calendar ${icon("arrow", 14)}</button></div>
+ ${projectAgenda()}
+ </section></div></div></div></section>`
+      }
+      function agentsView() {
+        return `<div class="topbar"><h1 class="fill-space">Agents</h1>${ib("search", "Find a task", "findTask()")}</div><div class="directory"><div class="article">${Object.entries(
+          agents
+        )
+          .map(([name, [symbol, description]]) => {
+            const pending = tasks.filter((t) => t.agent === name && t.group !== "Resolved")
+            return `<section><div class="row"><h2 class="row fill-space"><span class="emblem">${icon(symbol, 16)}</span>${name}</h2><button class="btn" onclick="filterBy('','${name}')">View all ${icon("right", 14)}</button></div><p class="dim">${description}</p>${
               pending.length
                 ? pending
                     .slice(0, 3)
@@ -1225,6 +1692,7 @@
           })
           .join("")}</div></div>`
       }
+
       function taskView() {
         if (layout === "Focus") return `<div class="col focus">${detail()}</div>`
         if (layout === "Board") return `${tabs()}<div class="board">${sections(true)}</div>`
@@ -1242,7 +1710,9 @@
               ? calendarView()
               : page === "Timesheets"
                 ? `<section class="ts-page">${timesheetView()}</section>`
-                : directory(page === "Projects")
+                : page === "Projects"
+                  ? projectView()
+                  : agentsView()
         if ($(".feed")) $(".feed").scrollTop = top
         if (page === "Calendar") {
           const grid = $(".wk-scroll")
@@ -1407,7 +1877,7 @@
           "Add task",
           `<label>Title<input required autofocus name="title" maxlength="100" placeholder="What needs doing?" pattern=".*\\S.*"></label><label>Project<select name="p">${options(
             Object.keys(projects).map((p) => [p, p]),
-            project
+            page === "Projects" ? activeProject : project
           )}</select></label><label>Notes<textarea rows="3" name="body" placeholder="Add context"></textarea></label>`,
           "Add task",
           (f) => {
@@ -1427,6 +1897,12 @@
             )
             tasks.unshift(t)
             endModal()
+            if (page === "Projects") {
+              activeProject = t.project
+              render()
+              toast("Task added to " + t.project)
+              return
+            }
             filterBy("", "")
             openTask(t.id)
           }
@@ -2077,7 +2553,8 @@
           background: color-mix(in srgb, var(--tone) 9%, var(--tint));
           box-shadow: inset 0 0 0 1px var(--tone);
         }
-        .wk-scroll button:focus-visible {
+        .wk-scroll button:focus-visible,
+        .wk-scroll .from-project:focus {
           outline: 2px solid var(--primary);
           outline-offset: -2px;
         }
@@ -2480,6 +2957,7 @@
         reveal(id) {
           const block = $('.wk-scroll [data-id="' + id + '"]')
           block?.scrollIntoView({ block: "nearest", inline: "nearest" })
+          return block
         },
         move(delta) {
           if (!delta) wk.day = wk.now.day
@@ -3660,10 +4138,13 @@
         page,
         project,
         agent,
+        pinned: [...pinned],
+        activeProject: page === "Projects" ? activeProject : "",
         overview: layout === "Focus" ? returnLayout : layout,
         important: tasks.filter((t) => t.group === "Important").length
       })
       window.prototypeDay = {
+        showProject,
         switchLayout,
         findTask,
         filterTasks,

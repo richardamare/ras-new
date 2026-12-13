@@ -116,7 +116,7 @@ function Navigation({ view }) {
                 <SidebarMenuButton
                   tooltip={name}
                   aria-label={name}
-                  isActive={name === view.page && !view.project}
+                  isActive={name === view.page}
                   onClick={() => navigate(() => demo.go(name))}
                 >
                   <Icon />
@@ -129,22 +129,24 @@ function Navigation({ view }) {
             ))}
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarGroup className="px-2.5 pt-5 group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Pinned projects</SidebarGroupLabel>
-          <SidebarMenu>
-            {Object.entries(demo.projects).map(([name, color]) => (
-              <SidebarMenuItem key={name}>
-                <SidebarMenuButton
-                  isActive={view.project === name}
-                  onClick={() => navigate(() => demo.filterBy(name, ""))}
-                >
-                  <Square style={{ color }} className="scale-75" />
-                  {name}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+        {view.pinned.length > 0 && (
+          <SidebarGroup className="px-2.5 pt-5 group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel>Pinned projects</SidebarGroupLabel>
+            <SidebarMenu>
+              {view.pinned.map((name) => (
+                <SidebarMenuItem key={name}>
+                  <SidebarMenuButton
+                    className={view.activeProject === name ? "font-medium text-primary" : ""}
+                    onClick={() => navigate(() => demo.showProject(name))}
+                  >
+                    <Square style={{ color: demo.projects[name] }} className="scale-75" />
+                    {name}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border px-2 py-1.5">
         <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
