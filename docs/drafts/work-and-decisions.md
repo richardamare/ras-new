@@ -22,7 +22,9 @@ Keep a task open until its outcome is complete. A task can have several cards ov
 
 The owner or an agent can create a task without a project. The task can stay independent or join a project later. Assigning a project preserves the task’s history.
 
-A project can receive work logs directly. A subtask belongs to one parent task and shares its project when there is one. Project totals count each work log once, even when both the parent and the subtask show its duration.
+Tasks form trees of arbitrary depth. Each subtask has one direct parent and shares its project when there is one. A task cannot be its own ancestor.
+
+The owner can log time directly on a project or on a task at any depth. A task total includes its own work logs and those of all its descendants. Each log counts once in each applicable total, including the project total.
 
 A task or card can cite several sources. A single meeting transcript may explain three tasks and support a decision on just one of them.
 
@@ -38,6 +40,6 @@ The owner may apply a weekly description to existing and new drafts for the chos
 
 - The owner can capture a reminder to reply to a message and complete it without creating or selecting a project.
 - Approval of an authentication design answers a card. Implementation stays open. A later question about the same task gets its own card.
-- A 30-minute frontend log and a 45-minute backend log can share one ticket and the same description. Their parent and project each show 75 minutes.
+- Authentication has two subtasks, Frontend and Backend. Backend has a Sign-in subtask. Logging 30 minutes on Frontend and 45 minutes on Sign-in gives Backend 45 minutes, Authentication 75 minutes and the project 75 minutes. Both logs can share a ticket and a description.
 - A 45-minute gap can contain 30 minutes of work on another project and a 15-minute break. An agent running for 37 minutes during that gap adds no time to either project.
 - A training log can have a ticket and no project. A personal appointment can appear on the timesheet without a work log.

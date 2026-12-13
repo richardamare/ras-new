@@ -41,7 +41,7 @@ Work with an outcome that the owner or an agent can complete. A task belongs to 
 _Avoid_: Card, ticket
 
 **Subtask**:
-A task that contributes to one parent task. Its work logs count towards the parent’s total.
+A task with one direct parent. Any task, including a subtask, can have subtasks of its own at any depth.
 _Avoid_: Checklist item, ticket
 
 **Source**:
