@@ -929,6 +929,176 @@
             padding-left: 16px;
           }
         }
+
+        .project-page .prj-summary {
+          align-items: center;
+          margin: 0;
+          padding: 14px 0 24px;
+          border: 0;
+        }
+        .project-page .prj-summary h2 {
+          font-size: 27px;
+        }
+        .project-page .prj-mark {
+          width: 50px;
+          height: 50px;
+          border-radius: 13px;
+        }
+        .prj-ticket {
+          display: inline-flex;
+          align-items: center;
+          font-size: 12px;
+          letter-spacing: 0;
+          font-weight: 500;
+          line-height: 1.55;
+          border-radius: 5px;
+          background: var(--tint);
+          color: var(--text);
+          padding: 2px 7px;
+        }
+        .prj-total {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 8px;
+          white-space: nowrap;
+          border-radius: 8px;
+        }
+        .prj-total strong {
+          font-size: 19px;
+          letter-spacing: -0.4px;
+        }
+        .prj-total small {
+          display: block;
+        }
+        .prj-total .prj-bars i {
+          width: 7px;
+        }
+        .project-page .prj-panes {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+          gap: 18px clamp(24px, 3vw, 54px);
+        }
+        .project-page .prj-panes section:first-child {
+          grid-row: span 2;
+        }
+        .prj-log-row {
+          display: flex;
+          gap: 12px;
+          align-items: center;
+          min-height: 60px;
+          width: 100%;
+          padding: 10px 4px;
+          font-size: 13px;
+          border-bottom: 1px solid var(--line);
+          font-variant-numeric: tabular-nums;
+        }
+        .prj-log-row b {
+          font-weight: 550;
+        }
+        .prj-log-row small {
+          display: block;
+          margin-top: 3px;
+        }
+        .prj-log-row svg {
+          color: var(--muted);
+        }
+        .prj-title-link {
+          color: var(--primary);
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          border-radius: 5px;
+          padding: 3px;
+        }
+        .prj-breadcrumb {
+          font-size: 14px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .prj-breadcrumb svg {
+          color: var(--muted);
+        }
+        .project-page .prj-event {
+          min-height: 58px;
+          padding-block: 9px;
+        }
+        .project-page .prj-label {
+          flex: none;
+        }
+        @container (max-width:850px) {
+          .project-page .prj-inner {
+            padding: 10px 14px;
+          }
+          .project-page .prj-mark {
+            width: 40px;
+            height: 40px;
+          }
+          .project-page .prj-summary h2 {
+            font-size: 22px;
+          }
+          .project-page .prj-summary {
+            padding: 10px 0 14px;
+          }
+          .prj-total .prj-bars,
+          .prj-log-row > svg {
+            display: none;
+          }
+          .project-page .prj-panes {
+            gap: 12px 22px;
+          }
+          .prj-log-row {
+            gap: 7px;
+            font-size: 12px;
+          }
+          .prj-log-row small {
+            font-size: 11px;
+          }
+        }
+        @container (max-width:590px) {
+          .project-page .prj-panes {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+            gap: 5px;
+          }
+          .project-page .prj-panes section:first-child {
+            grid-row: auto;
+          }
+          .project-page .prj-summary {
+            flex-wrap: nowrap;
+          }
+          .project-page .prj-summary > .fill-space {
+            flex-basis: auto;
+          }
+          .project-page .prj-mark,
+          .project-page .prj-summary p,
+          .prj-breadcrumb b,
+          .prj-breadcrumb > svg,
+          .prj-total small {
+            display: none;
+          }
+          .project-page .prj-summary h2 {
+            font-size: 18px;
+            gap: 5px;
+          }
+          .prj-total strong {
+            font-size: 15px;
+          }
+          .project-page .prj-label {
+            min-height: 32px;
+          }
+          .project-page .prj-inner {
+            padding: 6px 10px;
+          }
+          .project-page .prj-summary {
+            padding-block: 3px;
+          }
+          .project-page .prj-ticket {
+            font-size: 11px;
+          }
+        }
+
         .prj-time {
           display: flex;
           align-items: center;
@@ -2034,10 +2204,16 @@
       const apiTask = tasks.find((t) => t.id === "audit")
       apiTask.title = "Extraction API · Backend"
       apiTask.parent = "pilot"
-      let page =
-          { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects", "#agents": "Agents" }[
-            location.hash
-          ] || "Tasks",
+      const projectRoute = () =>
+        Object.keys(projects).find((name) => location.hash === "#projects/" + name.toLowerCase())
+      function pageRoute() {
+        return projectRoute()
+          ? "Projects"
+          : { "#calendar": "Calendar", "#timesheets": "Timesheets", "#projects": "Projects", "#agents": "Agents" }[
+              location.hash
+            ] || "Tasks"
+      }
+      let page = pageRoute(),
         selected = "review",
         tab = "All",
         peek = false,
@@ -2145,11 +2321,25 @@
         },
         Personal: { symbol: "sun", summary: "Weekend plans, appointments and household finances." }
       }
-      let activeProject = "Atlas"
+      let activeProject = projectRoute() || "Atlas"
+      let inProject = Boolean(projectRoute())
       const pinned = new Set(Object.keys(projects))
-      function showProject(name) {
+      function showProject(name, detail = true) {
         activeProject = name
-        go("Projects")
+        go("Projects", detail)
+      }
+      window.addEventListener("popstate", () => {
+        if ($("#modal").open) endModal()
+        activeProject = projectRoute() || activeProject
+        go(pageRoute(), Boolean(projectRoute()))
+      })
+      function syncProjectRoute() {
+        const hash =
+          page === "Projects" && inProject ? "#projects/" + activeProject.toLowerCase() : "#" + page.toLowerCase()
+        if (location.hash === hash || (page !== "Projects" && !location.hash.startsWith("#projects"))) return
+        try {
+          history.pushState(null, "", hash)
+        } catch {}
       }
       function togglePin() {
         if (pinned.has(activeProject)) pinned.delete(activeProject)
@@ -2176,20 +2366,23 @@
           total
         }
       }
-      function projectChoice(data, max) {
-        const { name, open, needs, total, minutes } = data
-        const selected = name === activeProject
+      function timeBars(minutes, max) {
         const bars = minutes
           .map(
             (m, i) =>
               `<i style="height:${m ? Math.max(4, Math.round((m / max) * 24)) : 2}px;opacity:${m ? 1 : 0.24}" title="${dateLabel(i)} · ${tsFmt(m)}"></i>`
           )
           .join("")
-        return `<button class="prj-line prj-choice" aria-label="Show ${name}" aria-pressed="${selected}" onclick="showProject('${name}')" style="${calendarColors(name)}">
+        return `<span class="prj-bars" aria-hidden="true">${bars}</span>`
+      }
+      function projectChoice(data, max) {
+        const { name, open, needs, total, minutes } = data
+        const selected = name === activeProject
+        return `<button class="prj-line prj-choice" aria-label="Show ${name}" aria-pressed="${selected}" onclick="showProject('${name}',false)" style="${calendarColors(name)}">
  <span class="prj-name"><span class="prj-mark">${icon(projectInfo[name].symbol, 21)}</span>${name}</span>
  <span>${open.length}<span class="prj-count"> open</span></span>
  <span>${needs || "–"}</span>
- <span class="prj-hours"><span class="prj-bars" aria-hidden="true">${bars}</span>${tsFmt(total)}</span>${icon(selected ? "down" : "right", 15)}</button>`
+ <span class="prj-hours">${timeBars(minutes, max)}${tsFmt(total)}</span>${icon(selected ? "down" : "right", 15)}</button>`
       }
       function openProjectTask(id) {
         project = activeProject
@@ -2301,31 +2494,76 @@
           `<p class="dim">December 7–13, 2026 · Includes draft entries${activeProject === "Personal" ? ". Excluded from work totals." : "."}</p>${days || "No time recorded."}`
         )
       }
-      function projectView() {
-        const data = Object.keys(projects).map(projectData)
-        const max = Math.max(1, ...data.flatMap((d) => d.minutes))
-        const { name, open, resolved, total } = data.find((d) => d.name === activeProject)
-        const isPinned = pinned.has(name)
-        return `<section class="prj">
- <div class="topbar"><h1>Projects</h1><span class="prj-week">Dec 7–13, 2026</span><span class="fill-space"></span>${ib("search", "Find a task", "findTask()")}<button class="btn primary" aria-label="Add task" onclick="newTask()">${icon("plus", 16)}<span class="prj-add-text">Add task</span></button></div>
- <div class="prj-inner">
- <div class="prj-line prj-cols"><span>Project</span><span>Tasks</span><span>Needs you</span><span>Tracked</span></div>
- <div class="prj-overview">
- ${data.map((d) => projectChoice(d, max)).join("")}
- </div>
- <div class="prj-summary"><div class="fill-space">
- <h2 class="row">${name}${defaultTicket[name] ? `<small>${defaultTicket[name]}</small>` : ""}${ib(isPinned ? "unpin" : "pin", isPinned ? "Unpin project" : "Pin project", "togglePin()")}</h2>
- <p>${projectInfo[name].summary}</p>
- </div>${defaultTicket[name] ? `<button class="btn" onclick="workLog('${name}')">${icon("plus", 14)} Log time</button>` : ""}<button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}${icon("right", 14)}</button></div>
- <div class="prj-panes"><section>
+
+      function projectLogs(data) {
+        const rows = weeklyLogs()
+          .filter(({ entry }) => entry.p === data.name)
+          .reverse()
+        return (
+          rows
+            .map(({ day, entry: e }) => {
+              const canEdit = ticketFor(e) && !locked(day)
+              const name = tasks.find((t) => t.id === e.taskId)?.title || e.title
+              const label = ticketFor(e) ? `${ticketFor(e)} · ${logDescription(e)}` : e.title
+              return `<button class="prj-log-row" onclick="${canEdit ? `editLog(${day},'${e.id}')` : `tsShow(${day},'${e.id}')`}" title="${esc(label)}">
+ <span class="prj-date ${day === wk.now.day ? "today" : ""}">${wk.fmtDate(day, { weekday: "short" })}<strong>${wk.date(day).getDate()}</strong></span>
+ <span class="fill-space"><b class="ell">${esc(name)}</b><small class="ell">${esc(label)}</small></span><span>${tsFmt(e.min)}</span>${icon(canEdit ? "pencil" : "right", 14)}</button>`
+            })
+            .join("") || '<p class="prj-blank">No time recorded this week.</p>'
+        )
+      }
+      function projectTasks({ name, open, resolved }) {
+        return `<section>
  <div class="prj-label"><h3>Open tasks <small>${open.length}</small></h3><button onclick="filterBy('${name}','')">View all ${icon("arrow", 14)}</button></div>
  <div class="prj-list" role="region" aria-label="Open tasks" tabindex="0">
  ${projectTree(open) || '<p class="prj-blank">All tasks resolved.</p>'}
  ${resolved.length ? `<details><summary class="prj-more" style="cursor:pointer">Resolved · ${resolved.length} ${icon("down", 14)}</summary>${resolved.map((t) => projectTask(t)).join("")}</details>` : ""}
- </div></section><section>
+ </div></section>`
+      }
+      function upcoming() {
+        return `<section>
  <div class="prj-label"><h3>Coming up</h3><button onclick="projectCalendar(${wk.now.day})">Calendar ${icon("arrow", 14)}</button></div>
  <div class="prj-list" role="region" aria-label="Coming up" tabindex="0">${projectAgenda()}</div>
- </section></div></div></section>`
+ </section>`
+      }
+      function pinButton(name) {
+        const isPinned = pinned.has(name)
+        return ib(isPinned ? "unpin" : "pin", isPinned ? "Unpin project" : "Pin project", "togglePin()")
+      }
+      function projectPage(data) {
+        const { name, total, minutes } = data
+        const code = defaultTicket[name]
+        return `<section class="prj project-page">
+ <div class="topbar"><div class="prj-breadcrumb"><button class="prj-title-link" onclick="go('Projects')">${icon("left", 15)}Projects</button>${icon("right", 13)}<b>${name}</b></div><span class="fill-space"></span>
+ ${code ? `<button class="btn" onclick="workLog('${name}')">${icon("clock", 15)}Log time</button>` : ""}
+ <button class="btn primary" aria-label="Add task" onclick="newTask()">${icon("plus", 15)}Add task</button></div>
+ <div class="prj-inner">
+ <div class="prj-summary" style="${calendarColors(name)}">
+ <span class="prj-mark">${icon(projectInfo[name].symbol, 29)}</span>
+ <div class="fill-space"><h2 class="row">${name}${code ? `<span class="prj-ticket">${code}</span>` : ""}${pinButton(name)}</h2><p>${projectInfo[name].summary}</p></div>
+ <button class="prj-total" onclick="projectTime()" aria-label="View project time">${timeBars(minutes, Math.max(1, ...minutes))}<span><strong>${tsFmt(total)}</strong><small>Dec 7–13, 2026</small></span></button></div>
+ <div class="prj-panes">${projectTasks(data)}
+ <section><div class="prj-label"><h3>${code ? "Work logs" : "Personal time"}</h3><button onclick="tsWeek=true;go('Timesheets')">Week report ${icon("arrow", 14)}</button></div>
+ <div class="prj-list" role="region" aria-label="Project logs" tabindex="0">${projectLogs(data)}</div></section>
+ ${upcoming()}</div></div></section>`
+      }
+      function projectView() {
+        const data = Object.keys(projects).map(projectData)
+        const max = Math.max(1, ...data.flatMap((d) => d.minutes))
+        const currentProject = data.find((d) => d.name === activeProject)
+        if (inProject) return projectPage(currentProject)
+        const { name, total } = currentProject
+        return `<section class="prj">
+ <div class="topbar"><h1>Projects</h1><span class="prj-week">Dec 7–13, 2026</span><span class="fill-space"></span>${ib("search", "Find a task", "findTask()")}<button class="btn primary" aria-label="Add task" onclick="newTask()">${icon("plus", 16)}<span class="prj-add-text">Add task</span></button></div>
+ <div class="prj-inner">
+ <div class="prj-line prj-cols"><span>Project</span><span>Tasks</span><span>Needs you</span><span>Tracked</span></div>
+ <div class="prj-overview">${data.map((d) => projectChoice(d, max)).join("")}</div>
+ <div class="prj-summary"><div class="fill-space">
+ <h2 class="row">${name}${defaultTicket[name] ? `<small>${defaultTicket[name]}</small>` : ""}${pinButton(name)}</h2>
+ <p>${projectInfo[name].summary}</p></div>
+ <button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}</button>
+ <button class="btn" onclick="showProject('${name}')">Open project ${icon("arrow", 15)}</button></div>
+ <div class="prj-panes">${projectTasks(currentProject)}${upcoming()}</div></div></section>`
       }
 
       let activeAgent = "Coordinator",
@@ -2688,6 +2926,7 @@
         return `<div class="split ${peek ? "peek" : ""}"><section class="queue col">${tabs()}<div class="feed">${sections()}</div></section>${detail()}</div>`
       }
       function render() {
+        syncProjectRoute()
         const top = $(".feed")?.scrollTop || 0
         const calendar = $(".wk-scroll")
         const scroll = calendar && [calendar.scrollLeft, calendar.scrollTop]
@@ -2735,8 +2974,9 @@
       function leaveFocus() {
         switchLayout(returnLayout)
       }
-      function go(name) {
+      function go(name, detail = false) {
         if (name === "Search") return findTask()
+        inProject = detail
         page = name
         project = ""
         agent = ""
