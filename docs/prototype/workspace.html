@@ -1123,6 +1123,21 @@
           margin-top: 2px;
           line-height: 1.55;
         }
+        .crew-profile {
+          display: grid;
+          gap: 5px;
+          font-size: 13px;
+        }
+        .crew-profile p {
+          white-space: pre-line;
+        }
+        .crew-profile .previous {
+          color: var(--muted);
+        }
+        .crew-profile + .crew-profile {
+          border-top: 1px solid var(--line);
+          padding-top: 14px;
+        }
         .crew-mode {
           gap: 7px;
           flex-wrap: wrap;
@@ -1620,10 +1635,10 @@
         `<button class="iconbtn" aria-label="${label}" title="${label}" onclick="${fn}">${icon(name)}</button>`
       const projects = { Atlas: "#8252dc", Studio: "#239475", Personal: "#db701e" }
       const agents = {
-        Assistant: ["star", "Prepares briefs, drafts replies and follows up on requests."],
-        Timekeeper: ["clock", "Reconstructs your day from meetings and work sessions."],
-        Planner: ["calendar", "Finds space for upcoming work across calendars."],
-        Developer: ["code", "Checks changes and brings open questions back to you."]
+        Assistant: { symbol: "star", about: "Prepares briefs, drafts replies and follows up on requests." },
+        Timekeeper: { symbol: "clock", about: "Reconstructs your day from meetings and work sessions." },
+        Planner: { symbol: "calendar", about: "Finds space for upcoming work across calendars." },
+        Developer: { symbol: "code", about: "Checks changes and brings open questions back to you." }
       }
       const pin = (p) => `<i class="pin" style="--c:${projects[p]}"></i>`
       const groups = ["Important", "Suggested", "Scheduled", "Resolved"]
@@ -1892,7 +1907,7 @@
         if (!t) return `<div class="empty">${back}<h2>All caught up</h2>Nothing waiting in this view.</div>`
         const done = t.group === "Resolved"
         const idx = list.indexOf(t)
-        const symbol = agents[t.agent]?.[0] || "user"
+        const symbol = agents[t.agent]?.symbol || "user"
         return `<article class="detail">
  <div class="topbar tools">${back}
  <button class="crumb" onclick="showProject('${t.project}')">${pin(t.project)}<span class="ell">${t.project}</span></button>
@@ -2059,6 +2074,8 @@
         agentDetail = false
       const routines = {
         Assistant: {
+          introduction: "I turn requests into meeting briefs and draft replies for your review.",
+          sources: "Mail, calendar invitations and project notes",
           color: "#7040b6",
           pale: "#f0e9fc",
           runtime: "Cloud bot",
@@ -2076,6 +2093,8 @@
           ]
         },
         Timekeeper: {
+          introduction: "I match sessions to projects and flag gaps without counting unattended agent time.",
+          sources: "Calendar, work sessions and conversation history",
           color: "#9f5919",
           pale: "#ffefdd",
           runtime: "Local thread",
@@ -2093,6 +2112,8 @@
           ]
         },
         Planner: {
+          introduction: "I look for free slots across calendars and check for conflicts before suggesting a time.",
+          sources: "Calendars, task estimates and deadlines",
           color: "#147259",
           pale: "#dcf5ec",
           runtime: "Cloud bot",
@@ -2110,6 +2131,8 @@
           ]
         },
         Developer: {
+          introduction: "I check changes against project briefs and bring you the decisions that remain.",
+          sources: "Project briefs, code reviews and test results",
           color: "#2859a7",
           pale: "#e3efff",
           runtime: "Local thread",
@@ -2159,7 +2182,7 @@
       }
       function agentSymbol(name, size = 19) {
         const routine = routines[name]
-        return `<span class="crew-symbol" style="--ink-color:${routine.color};--pale:${routine.pale}">${icon(agents[name][0], size)}</span>`
+        return `<span class="crew-symbol" style="--ink-color:${routine.color};--pale:${routine.pale}">${icon(agents[name].symbol, size)}</span>`
       }
       function agentRow({ name, needs, open, pending }) {
         const detail = pending.length
@@ -2179,14 +2202,69 @@
  <p class="dim small">Simulating a run only updates this demo. It reads queued answers without contacting an agent or sending anything.</p>`
         )
       }
+      const profileFields = { about: "About", focus: "Current focus", sources: "Sources I use" }
+      function agentProfile() {
+        const profile = agents[activeAgent]
+        const fields = Object.entries(profileFields)
+          .map(
+            ([key, label]) =>
+              `<section class="crew-profile"><b>${label}</b><p>${esc(profile[key] || "Not shared yet")}</p></section>`
+          )
+          .join("")
+        modal(
+          activeAgent + " profile",
+          `<div class="row dim small">${agentSymbol(activeAgent)}Maintained by ${activeAgent}</div>
+          ${fields}
+          <p class="dim small">Simulate the next run to see how this agent updates its profile and reads any queued answers. Everything stays in this demo.</p>`,
+          "Simulate run",
+          () => {
+            endModal()
+            simulateRun()
+          }
+        )
+      }
+      function updateOwnProfile({ about, focus, sources }) {
+        const profile = agents[activeAgent]
+        const changes = []
+        for (const [key, value] of Object.entries({ about, focus, sources })) {
+          if (value === undefined || profile[key] === value) continue
+          changes.push({ label: profileFields[key], before: profile[key], after: value })
+          profile[key] = value
+        }
+        if (!changes.length) return false
+        routines[activeAgent].activity.unshift(["pencil", "Updated my profile", "Now", null, changes])
+        return true
+      }
+      function profileChanges(index) {
+        const changes = routines[activeAgent].activity[index][4]
+        modal(
+          "Profile changes",
+          `<div class="row dim small">${agentSymbol(activeAgent)}Updated by ${activeAgent}</div>` +
+            changes
+              .map(
+                ({ label, before, after }) => `<section class="crew-profile"><b>${label}</b>
+          <p class="previous">Before · ${esc(before || "Not shared")}</p>
+          <p>After · ${esc(after)}</p></section>`
+              )
+              .join("")
+        )
+      }
       function simulateRun() {
-        const { pending } = agentWork(activeAgent)
+        const { pending, open } = agentWork(activeAgent)
+        const routine = routines[activeAgent]
         for (const task of pending) {
           task.awaitingPickup = false
           agentUpdate(task, `Picked up your answer to “${task.title}”`, "check")
         }
+        const changed = updateOwnProfile({
+          about: routine.introduction,
+          focus: open.length ? open.map((t) => t.title).join("\n") : "No open tasks.",
+          sources: routine.sources
+        })
         render()
-        toast(`Simulation complete · ${pending.length} ${pending.length === 1 ? "answer" : "answers"} picked up`)
+        const result = [changed ? "Profile updated" : "Profile unchanged"]
+        if (pending.length) result.push(`${pending.length} ${pending.length === 1 ? "answer" : "answers"} picked up`)
+        toast(result.join(" · "))
       }
       function agentAction({ pending, open, needs }) {
         if (pending.length)
@@ -2202,7 +2280,9 @@
  ${sourceIcon(t.sources[0]?.[0] || "user")}<span class="fill-space"><b>${esc(t.title)}</b>
  <small class="ell">${t.project} · ${esc(info)}</small></span><span class="crew-status ${group === "Needs you" ? "important" : ""}">${group}</span>${icon("right", 15)}</button>`
       }
-      function activityRow([type, message, time, id]) {
+      function activityRow([type, message, time, id, changes], index) {
+        if (changes)
+          return `<button class="crew-log" onclick="profileChanges(${index})"><span class="crew-log-icon">${icon(type, 14)}</span><span class="fill-space">${esc(message)}</span><small>${time}</small>${icon("right", 14)}</button>`
         const tag = id ? "button" : "div"
         return `<${tag} class="crew-log" ${id ? `onclick="showAgentTask('${id}')"` : ""}><span class="crew-log-icon">${icon(type, 14)}</span><span class="fill-space">${esc(message)}</span><small>${time}</small></${tag}>`
       }
@@ -2223,7 +2303,8 @@
  ${others.length ? `<div class="crew-label">${needs.length ? "Other agents" : "All agents"}</div>${others.map(agentRow).join("")}` : ""}
  </nav>
  <div class="crew-detail">
- <div class="crew-identity">${agentSymbol(name, 23)}<div class="fill-space"><h2>${name}</h2><small>${agents[name][1]}</small></div>
+ <div class="crew-identity">${agentSymbol(name, 23)}<div class="fill-space"><h2>${name}</h2><small>${esc(agents[name].about)}</small></div>
+ <button class="btn" onclick="agentProfile()">${icon("user", 15)}Profile</button>
  <button class="btn" onclick="agentRoutine()">${icon("file", 15)}Routine</button></div>
  <div class="crew-mode">${icon(routine.runtime === "Local thread" ? "code" : "agents", 15)}${routine.runtime}<i class="sep"></i>${icon("clock", 15)}${routine.frequency}<i class="sep"></i>${timing}</div>
  ${agentAction(currentAgent)}
