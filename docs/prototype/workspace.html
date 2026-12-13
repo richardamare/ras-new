@@ -890,6 +890,8 @@
     </div>
     <script>
       const paths = {
+        location: "M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+        video: "M2 5h14v14H2zM16 10l6-4v12l-6-4",
         expand: "M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5",
         tasks: "M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3.5M2 12l1.5 1.5L6 10.5M3 19h1",
         calendar:
@@ -1262,6 +1264,7 @@
       function render() {
         const top = $(".feed")?.scrollTop || 0
         const calendar = $(".wk-scroll")
+        const scroll = calendar && [calendar.scrollLeft, calendar.scrollTop]
         reportView?.(statusView())
         $("#main").innerHTML =
           page === "Tasks"
@@ -1272,7 +1275,14 @@
                 ? timesheetView()
                 : directory(page === "Projects")
         if ($(".feed")) $(".feed").scrollTop = top
-        if (page === "Calendar" && calendar) $(".wk-scroll").scrollTo(calendar.scrollLeft, calendar.scrollTop)
+        if (page === "Calendar") {
+          const grid = $(".wk-scroll")
+          if (scroll) grid.scrollTo(...scroll)
+          else {
+            grid.scrollTop = ($(".wk-grid").offsetHeight * 6.55) / 24
+            $(".wk-day.today")?.scrollIntoView({ block: "nearest", inline: "center" })
+          }
+        }
       }
       function reveal() {
         $(".feed .item.on, .board .item.on")?.scrollIntoView({ block: "nearest", inline: "nearest" })
@@ -1590,7 +1600,7 @@
           days.map((n) => [n, dateLabel(n)]),
           slot.day
         )}</select></label>
- <div class="row"><label class="fill-space">Start<select name="start">${options(
+ <div class="row timing"><label class="fill-space">Start<select name="start">${options(
    quarters.map((n) => [n, wk.fmtTime(n)]),
    slot.start
  )}</select></label>
@@ -1604,7 +1614,7 @@
         const slot = { day: Number(f.get("day")), start: Number(f.get("start")), duration: Number(f.get("duration")) }
         if (wk.isFree(slot.day, slot.start, slot.duration, ignoreId)) return slot
         $("#modal [role=alert]").textContent =
-          "Choose a free time between 08:00 and 18:00. All calendars count, including hidden ones."
+          "Choose a free slot that ends by midnight. Hidden calendars also block time."
       }
       function preferredDay() {
         const days = wk.days()
@@ -1613,7 +1623,7 @@
       }
       function suggestSlot(day, duration, ignoreId) {
         const start = quarters.find(
-          (h) => (day !== wk.now.day || h >= wk.now.hour) && wk.isFree(day, h, duration, ignoreId)
+          (h) => h >= 8 && (day !== wk.now.day || h >= wk.now.hour) && wk.isFree(day, h, duration, ignoreId)
         )
         return { day, start: start ?? 8, duration }
       }
@@ -1626,12 +1636,16 @@
           existing ? "Edit event" : "New event",
           `<label>Title<input autofocus required pattern=".*\\S.*" maxlength="100" name="title" value="${esc(existing?.title)}" placeholder="Event title"></label>
  <label>Calendar<select name="project">${options(choices, existing?.project || "Atlas")}</select></label>
- ${timingFields(slot)}<label>Location<input name="place" maxlength="90" value="${esc(existing?.place)}" placeholder="Optional"></label>`,
+ <label class="day-check"><input type="checkbox" name="allDay" onchange="this.form.querySelector('.timing').hidden=this.checked;this.form.querySelector('[role=alert]').textContent=''" ${existing?.allDay ? "checked" : ""}>All-day</label>
+ ${timingFields(existing?.allDay ? { day, start: 9, duration: 60 } : slot)}<label>Location<input name="place" maxlength="90" value="${esc(existing?.place)}" placeholder="Optional"></label>`,
           existing ? "Save changes" : "Add event",
           (f) => {
-            const confirmed = readSlot(f, id)
+            const confirmed = f.has("allDay")
+              ? { day: Number(f.get("day")), allDay: true, start: 0, duration: 0 }
+              : readSlot(f, id)
             if (!confirmed) return
             const event = {
+              allDay: false,
               ...confirmed,
               title: f.get("title").trim(),
               place: f.get("place").trim(),
@@ -1649,6 +1663,7 @@
             toast(existing ? "Event updated" : "Event added")
           }
         )
+        if (existing?.allDay) $("#modal .timing").hidden = true
       }
       function planOne(id) {
         const t = tasks.find((t) => t.id === id)
@@ -1829,175 +1844,273 @@
           min-height: 0;
           position: relative;
         }
+
         .wk-scroll {
+          --ruler: clamp(54px, 4.2vw, 72px);
+          --hour: clamp(48px, 5.1vh, 68px);
+          --surface: #272525;
+          --grid-rule: #ffffff20;
+          --head: #302e2e;
+          --red: #ff494f;
+          color-scheme: dark;
           flex: 1;
           min-width: 0;
           overflow: auto;
-          display: flex;
-          flex-direction: column;
+          background: var(--surface);
+          color: #e7e5e5;
+          font:
+            14px/1.25 -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            sans-serif;
           scrollbar-width: thin;
+          scrollbar-color: #949191 #302e2e;
         }
         .wk-head,
         .wk-grid {
           display: grid;
-          grid-template-columns: 58px repeat(var(--days), minmax(0, 1fr));
-          min-width: calc(58px + var(--days) * 112px);
+          grid-template-columns: var(--ruler) repeat(var(--days), minmax(0, 1fr));
+          min-width: calc(var(--ruler) + var(--days) * 92px);
         }
         .wk-head {
-          flex: none;
           position: sticky;
           top: 0;
-          z-index: 5;
-          background: var(--card);
-          border-bottom: 1px solid var(--line);
+          z-index: 8;
+          background: var(--head);
+          border-bottom: 3px solid #474444;
         }
         .wk-day {
           display: flex;
-          flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 3px;
-          padding: 9px 0;
-          border-left: 1px solid var(--line);
-          font-size: 13px;
+          gap: 4px;
+          padding-block: 6px;
+          border-bottom: 1px solid var(--grid-rule);
+          font-size: clamp(14px, 1.08vw, 18px);
+          letter-spacing: -0.02em;
+          color: #e5e2e2;
         }
-        .wk-day span {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          font-weight: 500;
+        .wk-day.weekend {
+          color: #aaa7a7;
         }
         .wk-day b {
-          display: grid;
-          place-items: center;
-          height: 28px;
-          min-width: 28px;
-          font-size: 18px;
-          font-weight: 550;
-          letter-spacing: -0.04em;
-        }
-        .wk-day small,
-        .wk-zone,
-        .wk-time {
-          font-size: 11px;
-          font-variant-numeric: tabular-nums;
-          color: var(--muted);
+          font: inherit;
         }
         .wk-day.today b {
-          background: var(--primary);
-          color: white;
+          display: grid;
+          place-items: center;
+          width: 1.6em;
+          height: 1.6em;
           border-radius: 50%;
-          font-size: 15px;
+          background: var(--red);
+          color: #110f0f;
+          font-weight: 550;
         }
-        .wk-day.today span,
-        .wk-day.today small {
-          color: var(--primary);
+        .wk-scroll .wk-day:hover {
+          background: #ffffff0b;
         }
-        .wk-zone {
-          align-self: center;
-          justify-self: center;
+        .wk-head .wk-gutter,
+        .wk-ticks {
+          position: sticky;
+          left: 0;
+          z-index: 5;
+          background: var(--head);
+          color: #adaaaa;
+        }
+        .wk-head .wk-gutter {
+          display: flex;
+          align-items: flex-start;
+          justify-content: flex-end;
+          padding: 5px 6px 0 0;
+          font-size: 12px;
+        }
+        .wk-head .wk-gutter:first-child {
+          border-bottom: 1px solid var(--grid-rule);
+        }
+        .wk-all {
+          min-width: 0;
+          min-height: 26px;
+          padding: 2px 1px;
+          display: flex;
+          flex-direction: column;
+          gap: 1px;
+          border-left: 1px solid var(--grid-rule);
+        }
+        .wk-chip {
+          display: flex;
+          gap: 4px;
+          align-items: center;
+          min-width: 0;
+          padding: 2px 5px;
+          height: 20px;
+          border-radius: 12px;
+          background: var(--tint);
+          color: var(--text);
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .wk-chip span,
+        .wk-event small span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          min-width: 0;
         }
         .wk-grid {
-          flex: 1 0 640px;
-          margin: 9px 0 13px;
+          position: relative;
+          height: calc(24 * var(--hour));
+          isolation: isolate;
         }
-        .wk-ticks,
+        .wk-ticks {
+          background: var(--surface);
+          z-index: 5;
+        }
+        .wk-time,
+        .wk-clock {
+          position: absolute;
+          right: 6px;
+          transform: translateY(-50%);
+          font-size: 12px;
+          font-weight: 500;
+          line-height: 1.25;
+          font-variant-numeric: tabular-nums;
+        }
+        .wk-time:first-child {
+          transform: none;
+        }
+        .wk-clock {
+          right: 4px;
+          background: var(--red);
+          color: white;
+          font-weight: 600;
+          padding: 1px 5px;
+          border-radius: 12px;
+        }
         .wk-col {
           position: relative;
-        }
-        .wk-time {
-          position: absolute;
-          right: 9px;
-          transform: translateY(-50%);
-        }
-        .wk-col {
-          border-left: 1px solid var(--line);
-          border-bottom: 1px solid var(--line);
-          background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-          background-size: 100% 10%;
-        }
-        .wk-col.today,
-        .wk-day.today {
-          background-color: #f6f9ff;
+          border-left: 1px solid var(--grid-rule);
+          min-width: 0;
+          background-image: linear-gradient(to bottom, var(--grid-rule) 1px, transparent 1px);
+          background-size: 100% var(--hour);
         }
         .wk-col.weekend {
-          background-color: #fafafa;
+          background-color: #2f2d2d;
         }
         .wk-gap {
           position: absolute;
-          left: 1px;
-          right: 1px;
-          height: 2.5%;
+          inset-inline: 0;
+          height: calc(var(--hour) / 4);
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 3px;
         }
         .wk-gap span {
           font-size: 10px;
-          color: var(--primary);
+          color: #ddd;
           opacity: 0;
+        }
+        .wk-scroll .wk-gap:hover,
+        .wk-scroll .wk-gap:focus-visible {
+          background: #ffffff12;
         }
         .wk-gap:hover span,
         .wk-gap:focus-visible span {
           opacity: 1;
         }
         .wk-event,
-        .wk-drop {
+        .wk-drop,
+        .wk-busy {
           position: absolute;
-          left: 3px;
-          right: 3px;
-          border-radius: 6px;
-          overflow: hidden;
-          padding: 5px 7px;
           display: flex;
           flex-direction: column;
           align-items: stretch;
-          gap: 2px;
+          overflow: hidden;
+          min-width: 0;
+          border-radius: 4px;
+          line-height: 1.2;
+          font-size: clamp(12px, 0.85vw, 14px);
           color: var(--text);
           background: var(--tint);
-          box-shadow: inset 3px 0 var(--tone);
-          font-size: 12px;
-          line-height: 1.35;
+          padding: 3px 4px 2px 9px;
+          left: var(--left, 0);
+          right: var(--right, 1px);
           z-index: 1;
+          gap: 1px;
+        }
+        .wk-event:before {
+          content: "";
+          position: absolute;
+          inset: 3px auto 3px 3px;
+          width: 3px;
+          border-radius: 2px;
+          background: currentColor;
+        }
+        .wk-event {
+          container-type: inline-size;
+        }
+        @container (max-width: 90px) {
+          .wk-event small .wk-end {
+            display: none;
+          }
+          .wk-event small span,
+          .wk-event strong {
+            font-size: 11px;
+          }
+        }
+        @container (max-width: 55px) {
+          .wk-event small span,
+          .wk-event small svg {
+            display: none;
+          }
         }
         .wk-event strong {
-          font-weight: 550;
+          font-weight: 600;
+          line-height: 1.22;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
         }
         .wk-event small {
-          font-size: 10.5px;
+          font-size: inherit;
           color: inherit;
-          opacity: 0.86;
+          opacity: 0.85;
+          display: flex;
+          gap: 3px;
+          align-items: center;
+          min-width: 0;
           flex: none;
-          white-space: nowrap;
-          text-overflow: ellipsis;
-          overflow: hidden;
         }
         .wk-event.compact {
-          flex-direction: row;
-          align-items: center;
-          gap: 4px;
+          justify-content: center;
           padding-block: 0;
         }
-        .wk-event.compact strong {
+        .wk-event.compact strong,
+        .wk-event.short strong {
           -webkit-line-clamp: 1;
-          flex: 1;
         }
-        .wk-event.tiny,
-        .wk-drop {
+        .wk-event.tiny {
           font-size: 10px;
-          padding-block: 0;
+          line-height: 1;
+        }
+        .wk-event.tiny strong {
+          line-height: 1.05;
+        }
+        .wk-event.tiny:before {
+          inset-block: 1px;
         }
         .wk-event[draggable="true"],
         .wk-plan-row {
           cursor: grab;
         }
-        .wk-event:hover:not(:disabled) {
-          background: color-mix(in oklab, var(--tone) 12%, var(--tint));
+        .wk-scroll .wk-chip:hover,
+        .wk-scroll .wk-event:hover {
+          background: color-mix(in srgb, var(--text) 13%, var(--tint));
+          box-shadow: inset 0 0 0 1px var(--text);
+        }
+        .wk-scroll button:focus-visible {
+          outline: 2px solid #fff;
+          outline-offset: -2px;
         }
         .wk-event.resolved strong {
           text-decoration: line-through;
@@ -2006,35 +2119,53 @@
           opacity: 0.7;
         }
         .wk-busy {
-          position: absolute;
-          left: 3px;
-          right: 3px;
-          overflow: hidden;
-          background: repeating-linear-gradient(130deg, #f6f7fa, #f6f7fa 4px, #ebedf1 4px, #ebedf1 6px);
-          color: var(--muted);
-          border-radius: 5px;
+          background: repeating-linear-gradient(130deg, #353436, #353436 4px, #3c3a3b 4px, #3c3a3b 6px);
+          color: #c3bfc0;
           text-align: center;
+          justify-content: center;
           font-size: 10px;
+          padding: 0;
         }
         .wk-now {
           position: absolute;
-          left: 0;
-          right: 0;
-          height: 1.5px;
-          background: #d5523c;
+          inset-inline: 0;
+          height: 1px;
+          background: #ff494f2b;
           pointer-events: none;
           z-index: 3;
         }
-        .wk-now:before {
+        .wk-col.today .wk-now {
+          background: var(--red);
+          height: 2px;
+        }
+        .wk-col.today .wk-now:before {
           content: "";
           position: absolute;
           top: -3px;
           left: -4px;
           width: 8px;
           height: 8px;
-          background: inherit;
+          background: var(--red);
+          box-shadow: 0 0 0 1px #272525;
           border-radius: 50%;
         }
+        .wk-event,
+        .wk-gap {
+          scroll-margin: 100px 0 10px var(--ruler);
+        }
+        .modal .day-check {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .modal .day-check input {
+          width: 15px;
+          height: 15px;
+        }
+        .modal [hidden] {
+          display: none;
+        }
+
         .wk-drop {
           display: none;
           pointer-events: none;
@@ -2121,7 +2252,6 @@
             font-size: 17px;
             margin-right: 6px;
           }
-          .wk-event.compact small,
           .wk-legend small {
             display: none;
           }
@@ -2141,7 +2271,7 @@
             right: 0;
             top: 0;
             bottom: 0;
-            z-index: 7;
+            z-index: 10;
             box-shadow: -6px 0 24px #172f5215;
           }
           .wk-frame.dragging .wk-plan {
@@ -2183,12 +2313,9 @@
             font-size: 12px;
             max-width: 108px;
           }
-          .wk-head,
-          .wk-grid {
-            grid-template-columns: 46px repeat(var(--days), minmax(0, 1fr));
-            min-width: calc(46px + var(--days) * 113px);
+          .wk-scroll {
+            --ruler: 48px;
           }
-          .wk-zone,
           .wk-time {
             font-size: 10px;
           }
@@ -2197,9 +2324,9 @@
     </style>
     <script>
       const calendars = {
-        Atlas: { name: "Work", tone: "#5080d1", tint: "#e6efff", text: "#254d89" },
-        Studio: { name: "Studio", tone: "#9272cc", tint: "#f0eafe", text: "#5e4093" },
-        Personal: { name: "Personal", tone: "#329780", tint: "#def4ec", text: "#155e4c" }
+        Atlas: { name: "Work", tone: "#8451ef", tint: "#312250", text: "#b58bff" },
+        Studio: { name: "Studio", tone: "#3e9f85", tint: "#2e463e", text: "#92e4c5" },
+        Personal: { name: "Personal", tone: "#e37a29", tint: "#492f20", text: "#ffac6a" }
       }
       const calendarColors = (key) => {
         const c = calendars[key]
@@ -2208,14 +2335,47 @@
       const wk = {
         day: 2,
         now: { day: 2, hour: 10.5 },
-        view: "work",
+        view: "week",
         hidden: new Set(),
         planning: false,
         date: (day) => new Date(2026, 11, 7 + day),
         fmtDate: (day, opts) => wk.date(day).toLocaleDateString("en-US", opts),
-        fmtTime: (h) => new Date(2026, 11, 7, 0, h * 60).toTimeString().slice(0, 5),
+        fmtTime: (h) => (h === 24 ? "24:00" : new Date(2026, 11, 7, 0, h * 60).toTimeString().slice(0, 5)),
         span: (e) => wk.fmtTime(e.start) + " – " + wk.fmtTime(e.start + e.duration / 60),
         meetings: [
+          { id: "kickoff", day: 0, title: "Pilot week", project: "Atlas", allDay: true },
+          { id: "proof", day: 3, title: "Proof deadline", project: "Studio", allDay: true },
+          { id: "send", day: 4, title: "Launch day", project: "Studio", allDay: true },
+          { id: "birthday", day: 6, title: "Birthday", project: "Personal", allDay: true },
+          { id: "focus-mon", day: 0, start: 8.25, duration: 210, title: "Studio time", project: "Studio" },
+          {
+            id: "focus-thu",
+            day: 3,
+            start: 8.25,
+            duration: 255,
+            title: "Workshop",
+            project: "Personal",
+            place: "Main hall"
+          },
+          { id: "walk", day: 4, start: 8.5, duration: 45, title: "Commute", project: "Personal" },
+          {
+            id: "class",
+            day: 1,
+            start: 18.25,
+            duration: 90,
+            title: "Evening class",
+            project: "Personal",
+            place: "Room 12"
+          },
+          {
+            id: "dinner",
+            day: 3,
+            start: 17.5,
+            duration: 105,
+            title: "Team dinner",
+            project: "Studio",
+            place: "Old town"
+          },
           ...Array.from({ length: 5 }, (_, day) => ({
             id: "standup-" + day,
             day,
@@ -2349,14 +2509,14 @@
           if ($(".wk-root")?.clientWidth <= 840) wk.planning = false
         },
         reveal(id) {
-          const block = $('.wk-event[data-id="' + id + '"]')
+          const block = $('.wk-scroll [data-id="' + id + '"]')
           block?.scrollIntoView({ block: "nearest", inline: "nearest" })
         },
         move(delta) {
           if (!delta) wk.day = wk.now.day
           else wk.day += delta * (wk.view === "day" ? 1 : 7)
           render()
-          if (!delta) $(".wk-col.today")?.scrollIntoView({ block: "nearest", inline: "center" })
+          if (!delta) $(".wk-day.today")?.scrollIntoView({ block: "nearest", inline: "center" })
         },
         events(day) {
           const all = wk.meetings
@@ -2381,14 +2541,16 @@
               })
             }
           }
-          return all.sort((a, b) => a.start - b.start)
+          return all.sort((a, b) => a.start - b.start || b.duration - a.duration)
         },
         isFree(day, start, duration, ignoreId) {
           const end = start + duration / 60
           return (
-            start >= 8 &&
-            end <= 18 &&
-            !wk.events(day).some((e) => e.id !== ignoreId && start < e.start + e.duration / 60 && end > e.start)
+            start >= 0 &&
+            end <= 24 &&
+            !wk
+              .events(day)
+              .some((e) => !e.allDay && e.id !== ignoreId && start < e.start + e.duration / 60 && end > e.start)
           )
         },
         toggle(key) {
@@ -2400,9 +2562,10 @@
       const weekday = (day) => ((day % 7) + 7) % 7
       const parseHour = (s) => Number(s.slice(0, 2)) + Number(s.slice(3, 5)) / 60
       const dateLabel = (day) => wk.fmtDate(day, { weekday: "short", month: "short", day: "numeric" })
+      const hourTop = (h) => `${(100 * h) / 24}%`
       const position = (start, duration) =>
-        `top:${(start - 8) * 10}%;height:calc(${duration / 6}% - 2px);margin-top:1px`
-      const quarters = Array.from({ length: 40 }, (_, i) => 8 + i / 4)
+        `top:${hourTop(start)};height:calc(${hourTop(duration / 60)} - 2px);margin-top:1px`
+      const quarters = Array.from({ length: 96 }, (_, i) => i / 4)
       const durationFor = (t) =>
         t.slot?.duration ?? ({ review: 45, sheet: 15, reply: 15, audit: 30, notes: 30, train: 15 }[t.id] || 60)
       function detailEvent(day, id) {
@@ -2416,7 +2579,7 @@
           : ""
         modal(
           e.title,
-          `<div class="wk-key" style="${calendarColors(e.project)}"><i></i>${calendars[e.project].name} · ${dateLabel(day)} · ${wk.span(e)}</div>
+          `<div class="wk-key" style="${calendarColors(e.project)}"><i></i>${calendars[e.project].name} · ${dateLabel(day)} · ${e.allDay ? "All-day" : wk.span(e)}</div>
  ${e.place ? `<p class="wk-event-meta">${esc(e.place)}</p>` : ""}${e.note ? `<p class="wk-summary">${esc(e.note)}</p>` : ""}
  ${actions}${history}${e.custom ? `<div class="actions"><button type="button" class="btn" onclick="removeEvent('${id}')">Delete event</button><button type="button" class="btn primary" onclick="editEvent(${day},'${id}')">Edit event</button></div>` : ""}`
         )
@@ -2427,37 +2590,93 @@
         render()
         toast("Event removed")
       }
-      function calendarBlock(e) {
-        const style = position(e.start, e.duration)
+
+      function timedBlocks(entries) {
+        const end = (e) => e.start + e.duration / 60
+        const html = []
+        let group = [],
+          until = 0
+        function flush() {
+          if (!group.length) return
+          const outer = group[0]
+          const nested =
+            group.length > 1 &&
+            end(outer) === until &&
+            group[1].start >= outer.start + 0.75 &&
+            group.slice(2).every((e, i) => e.start >= end(group[i + 1]))
+          if (nested) {
+            html.push(calendarBlock(outer))
+            for (const e of group.slice(1)) html.push(calendarBlock(e, "--left:10px;"))
+          } else {
+            const lanes = []
+            const blocks = group.map((e) => {
+              let index = lanes.findIndex((stop) => stop <= e.start)
+              if (index < 0) index = lanes.length
+              lanes[index] = end(e)
+              return { e, index }
+            })
+            const width = 100 / lanes.length
+            for (const { e, index } of blocks)
+              html.push(
+                calendarBlock(e, `--left:${width * index}%;--right:calc(${width * (lanes.length - index - 1)}% + 1px);`)
+              )
+          }
+          group = []
+        }
+        for (const e of entries) {
+          if (e.start >= until) flush()
+          group.push(e)
+          until = Math.max(until, end(e))
+        }
+        flush()
+        return html.join("")
+      }
+      function calendarBlock(e, placement = "") {
+        const style = placement + position(e.start, e.duration)
         if (wk.hidden.has(e.project))
           return `<div class="wk-busy" style="${style}" title="A hidden calendar is busy">Busy</div>`
         const task = e.task,
-          done = task?.group === "Resolved",
-          short = e.duration <= 45
-        const hint = task ? task.project : e.place
+          done = task?.group === "Resolved"
         const label = `${e.title} · ${wk.span(e)} · ${calendars[e.project].name}`
-        return `<button type="button" class="wk-event ${short ? "compact" : ""} ${e.duration === 15 ? "tiny" : ""} ${done ? "resolved" : ""}" style="${style};${calendarColors(e.project)}" title="${esc(label)}" aria-label="${esc(label)}" data-id="${e.id}" ${task && !done ? 'draggable="true"' : ""} onclick="${task ? "openTask(this.dataset.id)" : `detailEvent(${e.day},this.dataset.id)`}">
- <strong>${esc(e.title)}</strong>${e.duration === 15 ? "" : `<small>${short ? wk.fmtTime(e.start) : wk.span(e)}</small>`}
- ${e.duration >= 75 && hint ? `<small>${esc(hint)}</small>` : ""}</button>`
+        const action = task ? "openTask(this.dataset.id)" : `detailEvent(${e.day},this.dataset.id)`
+        const info = (key, value) => `<small>${icon(key, 11)}<span>${esc(value)}</span></small>`
+        const place = e.place ? info(e.place === "Video call" ? "video" : "location", e.place) : ""
+        const when = `<small>${icon("clock", 11)}<span>${wk.fmtTime(e.start)}<span class="wk-end"> – ${wk.fmtTime(e.start + e.duration / 60)}</span></span></small>`
+        return `<button type="button" class="wk-event ${e.duration <= 30 ? "compact" : ""} ${e.duration < 75 ? "short" : ""} ${e.duration === 15 ? "tiny" : ""} ${done ? "resolved" : ""}" style="${style};${calendarColors(e.project)}" title="${esc(label)}" aria-label="${esc(label)}" data-id="${e.id}" ${task && !done ? 'draggable="true"' : ""} onclick="${action}">
+ <strong>${esc(e.title)}</strong>${e.duration >= 75 ? place + when : e.duration > 30 ? place || when : ""}</button>`
       }
-      function dayColumn(day) {
-        const events = wk.events(day)
+      function dayColumn(day, showClock) {
+        const entries = wk.events(day)
+        const events = entries.filter((e) => !e.allDay)
         const today = day === wk.now.day
         const available = quarters.filter((q) => !events.some((e) => q >= e.start && q < e.start + e.duration / 60))
-        const remaining = available.filter((q) => day > wk.now.day || (today && q >= wk.now.hour)).length * 15
+        const working = available.filter((q) => q >= 8 && q < 18)
+        const remaining = working.filter((q) => !today || q >= wk.now.hour).length * 15
+        const stat = day < wk.now.day ? tsFmt(600 - working.length * 15) + " busy" : tsFmt(remaining) + " free"
         const name = wk.fmtDate(day, { weekday: "short" })
-        const header = `<button class="wk-day ${today ? "today" : ""}" title="Show ${dateLabel(day)}" onclick="wk.view='day';wk.day=${day};render()"><span>${name}<b>${wk.date(day).getDate()}</b></span><small>${day < wk.now.day ? tsFmt(600 - available.length * 15) + " busy" : tsFmt(remaining) + " free"}</small></button>`
+        const state = `${today ? "today" : ""} ${weekday(day) > 4 ? "weekend" : ""}`
+        const header = `<button class="wk-day ${state}" title="${dateLabel(day)} · ${stat} (08:00–18:00)" onclick="wk.view='day';wk.day=${day};render()">${name}<b>${wk.date(day).getDate()}</b></button>`
+        const allDay = entries
+          .filter((e) => e.allDay && !wk.hidden.has(e.project))
+          .map(
+            (e) =>
+              `<button class="wk-chip" style="${calendarColors(e.project)}" data-id="${e.id}" title="${esc(e.title)}" onclick="detailEvent(${day},this.dataset.id)">${icon("calendar", 12)}<span>${esc(e.title)}</span></button>`
+          )
+          .join("")
         const gaps = available
           .map(
             (q) =>
-              `<button class="wk-gap" style="top:${(q - 8) * 10}%" onclick="scheduleAt(${day},${q})" aria-label="Schedule a task on ${dateLabel(day)} at ${wk.fmtTime(q)}"><span>+ ${wk.fmtTime(q)}</span></button>`
+              `<button class="wk-gap" style="top:${hourTop(q)}" onclick="scheduleAt(${day},${q})" aria-label="Schedule a task on ${dateLabel(day)} at ${wk.fmtTime(q)}"><span>+ ${wk.fmtTime(q)}</span></button>`
           )
           .join("")
+        const line = showClock ? `<div class="wk-now" style="top:${hourTop(wk.now.hour)}"></div>` : ""
         return {
           header,
-          col: `<div class="wk-col ${today ? "today" : ""} ${weekday(day) > 4 ? "weekend" : ""}" data-day="${day}">${gaps}${events.map(calendarBlock).join("")}${today ? `<div class="wk-now" style="top:${(wk.now.hour - 8) * 10}%" title="${wk.fmtTime(wk.now.hour)}"></div>` : ""}<div class="wk-drop"></div></div>`
+          allDay: `<div class="wk-all">${allDay}</div>`,
+          col: `<div class="wk-col ${state}" data-day="${day}">${gaps}${timedBlocks(events)}${line}<div class="wk-drop"></div></div>`
         }
       }
+
       function planPanel(pending) {
         return `<aside class="wk-plan"><div class="row"><h3 class="fill-space">Unscheduled · ${pending.length}</h3>${ib("close", "Close planner", "wk.planning=false;render()")}</div>
  <p>${pending.length ? "Drag a task onto the calendar or click to choose a time." : "Every open task has a time."}</p>
@@ -2467,7 +2686,8 @@
         const days = wk.days(),
           first = days[0],
           last = days.at(-1),
-          cols = days.map(dayColumn)
+          showClock = days.includes(wk.now.day),
+          cols = days.map((day) => dayColumn(day, showClock))
         const range =
           days.length === 1
             ? dateLabel(first)
@@ -2483,9 +2703,12 @@
           )
           .join("")
         const ticks = Array.from(
-          { length: 11 },
-          (_, i) => `<span class="wk-time" style="top:${10 * i}%">${wk.fmtTime(i + 8)}</span>`
+          { length: 24 },
+          (_, i) => `<span class="wk-time" style="top:${hourTop(i)}">${wk.fmtTime(i)}</span>`
         ).join("")
+        const clock = showClock
+          ? `<span class="wk-clock" style="top:${hourTop(wk.now.hour)}">${wk.fmtTime(wk.now.hour)}</span>`
+          : ""
         return `<section class="wk-root">
  <div class="topbar"><h1>Calendar</h1>
  <button class="btn" onclick="wk.move(0)">Today</button>
@@ -2501,10 +2724,10 @@
  )}</select>
  <button class="btn ${wk.planning ? "wk-active" : ""}" aria-label="Plan tasks" aria-expanded="${wk.planning}" onclick="wk.planning=!wk.planning;render()">${icon("tasks", 16)}<span class="wk-plan-label">Plan tasks</span>${pending.length}</button>
  <button class="btn primary" aria-label="New event" onclick="editEvent()">${icon("plus", 16)}<span class="wk-new-label">New event</span></button></div>
- <div class="wk-legend">${keys}<span class="wk-space"></span><small>${icon("clock", 14)}${wk.hidden.size ? "Hidden calendars still block time" : "Free time until 18:00"}</small></div>
+ <div class="wk-legend">${keys}<span class="wk-space"></span><small>${icon("clock", 14)}${wk.hidden.size ? "Hidden calendars still block time" : "Hover over a date to see free time"}</small></div>
  <div class="wk-frame"><div class="wk-scroll" style="--days:${days.length}">
- <div class="wk-head"><span class="wk-zone">CET</span>${cols.map((c) => c.header).join("")}</div>
- <div class="wk-grid"><div class="wk-ticks">${ticks}</div>${cols.map((c) => c.col).join("")}</div></div>
+ <div class="wk-head"><span class="wk-gutter"></span>${cols.map((c) => c.header).join("")}<span class="wk-gutter">all-day</span>${cols.map((c) => c.allDay).join("")}</div>
+ <div class="wk-grid"><div class="wk-ticks">${ticks}${clock}</div>${cols.map((c) => c.col).join("")}</div></div>
  ${wk.planning ? planPanel(pending) : ""}</div></section>`
       }
 
@@ -2521,10 +2744,10 @@
         const day = Number(col.dataset.day)
         const duration = durationFor(dragging.task)
         const start = Math.max(
-          8,
+          0,
           Math.min(
-            18 - duration / 60,
-            8 + Math.round(((event.clientY - bounds.top) * 40) / bounds.height - dragging.offset) / 4
+            24 - duration / 60,
+            Math.round(((event.clientY - bounds.top) * 96) / bounds.height - dragging.offset) / 4
           )
         )
         return { col, slot: { day, start, duration }, valid: wk.isFree(day, start, duration, dragging.task.id) }
