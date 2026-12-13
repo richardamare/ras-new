@@ -37,11 +37,11 @@ A body of work with a common purpose. The owner can record time against the whol
 _Avoid_: Ticket, calendar
 
 **Task**:
-Work with an outcome that the owner or an agent can complete. A task can stand alone or belong to one project.
+Work with an outcome that the owner or an agent can complete. A task belongs to at most one project and can remain independent from creation through completion.
 _Avoid_: Card, ticket
 
 **Subtask**:
-A task that contributes to one parent task in the same project. Its work logs count towards the parent’s total.
+A task that contributes to one parent task. Its work logs count towards the parent’s total.
 _Avoid_: Checklist item, ticket
 
 **Source**:
