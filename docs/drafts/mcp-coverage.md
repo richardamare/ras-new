@@ -23,5 +23,6 @@ An agent can update its own profile without approval. The update describes the a
 ## Consequences
 
 - A client can list a project’s tasks, schedule a work block, review a proposed timesheet and record an answer without opening the desktop app.
+- When a task has open descendants, an MCP client receives the same list and completion choices as the owner’s interface. Completing the entire group requires explicit confirmation.
 - A client can preview which drafts a shared description will affect and apply it to the same ticket and week. Confirmed days stay unchanged.
 - A card offers the same choices, free text and dismissal reasons in every client. An answer remains final when another client opens an older copy of the card.
