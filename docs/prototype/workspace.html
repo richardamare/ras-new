@@ -664,6 +664,7 @@
         .prj-overview {
           flex: none;
           max-height: 32cqh;
+          margin-bottom: clamp(10px, 3cqh, 30px);
           overflow-y: auto;
           overscroll-behavior: contain;
           scrollbar-width: thin;
@@ -675,7 +676,7 @@
         }
         .prj-line {
           display: grid;
-          grid-template-columns: minmax(155px, 1.3fr) minmax(95px, 0.85fr) minmax(86px, 0.8fr) minmax(155px, 1fr) 16px;
+          grid-template-columns: minmax(164px, 1.7fr) 1fr 1fr 1fr minmax(143px, 1.2fr) 16px;
           align-items: center;
           text-align: left;
           width: 100%;
@@ -691,14 +692,14 @@
           height: 62px;
           font-weight: 500;
           font-size: 13px;
-          border-radius: 8px;
+          border-bottom: 1px solid var(--line);
         }
-        .prj-choice[aria-pressed="true"],
-        .prj .prj-choice[aria-pressed="true"]:hover {
-          background: var(--sel);
-        }
-        .prj-choice[aria-pressed="true"] .prj-name {
-          color: var(--primary);
+        .prj-choice .prj-ticket-code {
+          display: block;
+          font-size: 11px;
+          color: var(--muted);
+          font-weight: 400;
+          letter-spacing: 0;
         }
         .prj-name {
           display: flex;
@@ -717,10 +718,6 @@
           border-radius: 9px;
           color: var(--text);
           background: var(--tint);
-        }
-        .prj-count {
-          color: var(--muted);
-          font-weight: 400;
         }
         .prj-hours {
           display: flex;
@@ -1124,8 +1121,8 @@
             padding: 14px 18px;
           }
           .prj-line {
-            grid-template-columns: minmax(130px, 1fr) 84px 86px 132px 14px;
-            gap: 12px;
+            grid-template-columns: minmax(124px, 1fr) 70px 70px 73px 125px 14px;
+            gap: 8px;
             padding-inline: 10px;
           }
           .prj-hours {
@@ -1170,8 +1167,12 @@
             padding-inline: 10px;
           }
           .prj-line {
-            grid-template-columns: minmax(105px, 1fr) 78px 67px 12px;
+            grid-template-columns: minmax(100px, 1fr) 36px 54px 58px 12px;
             gap: 6px;
+            padding-inline: 5px;
+          }
+          .prj-cols {
+            font-size: 11px;
           }
           .prj-name {
             font-size: 13px;
@@ -1185,7 +1186,7 @@
           .prj-name svg {
             width: 17px;
           }
-          .prj-line > :nth-child(2),
+          .prj-line > :nth-child(4),
           .prj-bars,
           .prj-add-text {
             display: none;
@@ -2324,9 +2325,9 @@
       let activeProject = projectRoute() || "Atlas"
       let inProject = Boolean(projectRoute())
       const pinned = new Set(Object.keys(projects))
-      function showProject(name, detail = true) {
+      function showProject(name) {
         activeProject = name
-        go("Projects", detail)
+        go("Projects", true)
       }
       window.addEventListener("popstate", () => {
         if ($("#modal").open) endModal()
@@ -2377,15 +2378,15 @@
       }
       function projectChoice(data, max) {
         const { name, open, needs, total, minutes } = data
-        const selected = name === activeProject
-        return `<button class="prj-line prj-choice" aria-label="Show ${name}" aria-pressed="${selected}" onclick="showProject('${name}',false)" style="${calendarColors(name)}">
- <span class="prj-name"><span class="prj-mark">${icon(projectInfo[name].symbol, 21)}</span>${name}</span>
- <span>${open.length}<span class="prj-count"> open</span></span>
+        const subtasks = open.filter((t) => t.parent).length
+        return `<button class="prj-line prj-choice" aria-label="Open ${name}" onclick="showProject('${name}')" style="${calendarColors(name)}">
+ <span class="prj-name"><span class="prj-mark">${icon(projectInfo[name].symbol, 21)}</span><span>${name}<small class="prj-ticket-code">${defaultTicket[name] || "No ticket"}</small></span></span>
+ <span>${open.length - subtasks}</span><span>${subtasks || "–"}</span>
  <span>${needs || "–"}</span>
- <span class="prj-hours">${timeBars(minutes, max)}${tsFmt(total)}</span>${icon(selected ? "down" : "right", 15)}</button>`
+ <span class="prj-hours">${timeBars(minutes, max)}${tsFmt(total)}</span>${icon("right", 15)}</button>`
       }
       function openProjectTask(id) {
-        project = activeProject
+        project = tasks.find((t) => t.id === id).project
         page = "Tasks"
         tab = "All"
         agent = ""
@@ -2435,7 +2436,7 @@
         return `<div class="project-task ${t.parent ? "child" : ""}" data-project-task="${t.id}">
  ${fold}<button class="prj-item" onclick="openProjectTask('${t.id}')">
  ${count ? "" : sourceIcon(t.sources[0]?.[0] || "user")}<span class="fill-space"><b>${esc(t.title)}</b>
- <small class="ell">${count ? `${count} open subtasks` : esc(prefix) + " · " + esc(info)}${logged ? " · " + tsFmt(logged) : ""}</small></span></button>
+ <small class="ell">${inProject ? "" : t.project + " · "}${count ? `${count} open subtasks` : esc(prefix) + " · " + esc(info)}${logged ? " · " + tsFmt(logged) : ""}</small></span></button>
  ${!t.parent && t.group !== "Resolved" ? ib("plus", "Add subtask", `newTask('${t.id}')`) : ""}
  ${t.project !== "Personal" ? ib("clock", "Log time", `workLog('${t.project}','${t.id}')`) : ""}</div>`
       }
@@ -2449,9 +2450,9 @@
  <div class="sources">${children.map((c) => `<button class="source" onclick="openTask('${c.id}')">${icon(c.group === "Resolved" ? "check" : "tasks", 16)}<span class="fill-space ell">${esc(c.title)}</span>${icon("right", 14)}</button>`).join("")}</div>`
       }
 
-      function projectCalendar(day, id) {
+      function projectCalendar(day, id, name) {
         wk.show(day)
-        wk.hidden.delete(activeProject)
+        if (name || inProject) wk.hidden.delete(name || activeProject)
         go("Calendar")
         if (id) {
           const event = wk.reveal(id)
@@ -2463,7 +2464,7 @@
         const events = []
         for (let day = wk.now.day; day < 7; day++) {
           for (const e of wk.events(day)) {
-            if (e.project !== activeProject || e.history || e.task?.group === "Resolved") continue
+            if ((inProject && e.project !== activeProject) || e.history || e.task?.group === "Resolved") continue
             if (day === wk.now.day && !e.allDay && e.start + e.duration / 60 <= wk.now.hour) continue
             events.push(e)
           }
@@ -2472,8 +2473,8 @@
           events
             .map((e) => {
               const when = e.allDay ? "All-day" : wk.span(e)
-              const note = e.task ? "Work block" : e.place
-              return `<button class="prj-event" onclick="projectCalendar(${e.day},'${e.id}')">
+              const note = inProject ? (e.task ? "Work block" : e.place) : e.project
+              return `<button class="prj-event" onclick="projectCalendar(${e.day},'${e.id}','${e.project}')">
  <span class="prj-date ${e.day === wk.now.day ? "today" : ""}">${wk.fmtDate(e.day, { weekday: "short" })}<strong>${wk.date(e.day).getDate()}</strong></span>
  <span class="fill-space"><b>${esc(e.title)}</b><small>${when}${note ? " · " + esc(note) : ""}</small></span>${icon("right", 15)}</button>`
             })
@@ -2548,22 +2549,16 @@
  ${upcoming()}</div></div></section>`
       }
       function projectView() {
+        if (inProject) return projectPage(projectData(activeProject))
         const data = Object.keys(projects).map(projectData)
         const max = Math.max(1, ...data.flatMap((d) => d.minutes))
-        const currentProject = data.find((d) => d.name === activeProject)
-        if (inProject) return projectPage(currentProject)
-        const { name, total } = currentProject
+        const open = groups.slice(0, -1).flatMap((group) => tasks.filter((t) => t.group === group))
         return `<section class="prj">
  <div class="topbar"><h1>Projects</h1><span class="prj-week">Dec 7–13, 2026</span><span class="fill-space"></span>${ib("search", "Find a task", "findTask()")}<button class="btn primary" aria-label="Add task" onclick="newTask()">${icon("plus", 16)}<span class="prj-add-text">Add task</span></button></div>
  <div class="prj-inner">
- <div class="prj-line prj-cols"><span>Project</span><span>Tasks</span><span>Needs you</span><span>Tracked</span></div>
+ <div class="prj-line prj-cols"><span>Project</span><span>Tasks</span><span>Subtasks</span><span>Needs you</span><span>Tracked</span></div>
  <div class="prj-overview">${data.map((d) => projectChoice(d, max)).join("")}</div>
- <div class="prj-summary"><div class="fill-space">
- <h2 class="row">${name}${defaultTicket[name] ? `<small>${defaultTicket[name]}</small>` : ""}${pinButton(name)}</h2>
- <p>${projectInfo[name].summary}</p></div>
- <button class="btn" onclick="projectTime()" aria-label="View project time">${icon("clock", 15)}${tsFmt(total)}</button>
- <button class="btn" onclick="showProject('${name}')">Open project ${icon("arrow", 15)}</button></div>
- <div class="prj-panes">${projectTasks(currentProject)}${upcoming()}</div></div></section>`
+ <div class="prj-panes">${projectTasks({ name: "", open, resolved: [] })}${upcoming()}</div></div></section>`
       }
 
       let activeAgent = "Coordinator",
@@ -5589,7 +5584,7 @@
         project,
         agent,
         pinned: [...pinned],
-        activeProject: page === "Projects" ? activeProject : "",
+        activeProject: page === "Projects" && inProject ? activeProject : "",
         overview: layout === "Focus" ? returnLayout : layout,
         important: tasks.filter((t) => t.group === "Important").length
       })
