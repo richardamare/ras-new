@@ -10,6 +10,8 @@ date: 2026-12-11
 
 # ADR-0006: A card is answered with the agent's buttons, a dismissal or a text reply
 
+[ADR-0014](0014-mcp-coverage.md) extends how a card presents the decision and collects input.
+
 ## Context
 
 The owner chose how a card gets answered, out of a fixed approve, postpone and reject set, buttons from the agent, or buttons from the agent plus a dismissal and a text reply. The owner picked the last. The proposal noted that dismissal reasons can feed back into what ras shows, and that a text reply is what the owner sends from a chat agent on the phone.
