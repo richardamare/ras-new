@@ -5,7 +5,7 @@
   "scripts": {
     "prepare": "lefthook install",
     "ras": "node apps/cli/src/main.ts",
-    "check": "pnpm run fmt:check && pnpm run lint",
+    "check": "pnpm run fmt:check && pnpm run lint && pnpm run typecheck && pnpm run test",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint --type-aware --deny-warnings",

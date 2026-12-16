@@ -14,7 +14,8 @@
     "typescript/switch-exhaustiveness-check": "error",
     "typescript/no-floating-promises": "error",
     "import/no-default-export": "error",
-    "no-nested-ternary": "error"
+    "no-nested-ternary": "error",
+    "boundaries/package": "error"
   },
   "overrides": [
     {
@@ -30,5 +31,5 @@
       }
     }
   ],
-  "jsPlugins": ["./tools/oxlint/adr-status.ts"]
+  "jsPlugins": ["./tools/oxlint/adr-status.ts", "./tools/oxlint/boundaries.ts"]
 }
