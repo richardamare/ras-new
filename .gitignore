@@ -4,3 +4,4 @@ node_modules/
 .metadata_never_index
 .env*
 .claude/settings.local.json
+ras.sqlite*

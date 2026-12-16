@@ -1,0 +1,12 @@
+{
+  "name": "@ras/store",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Database": "./src/Database.ts"
+  },
+  "dependencies": {
+    "@effect/sql-sqlite-node": "4.2.1",
+    "effect": "4.2.1"
+  }
+}

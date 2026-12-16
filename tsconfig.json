@@ -6,11 +6,14 @@
     "moduleResolution": "NodeNext",
     "moduleDetection": "force",
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "types": []
+    "types": ["node"]
   },
-  "include": ["*.ts", "tools"]
+  "include": ["*.ts", "tools", "apps/*/src", "apps/*/test", "packages/*/src", "packages/*/test"]
 }

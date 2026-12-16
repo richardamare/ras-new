@@ -1,0 +1,10 @@
+{
+  "name": "@ras/cli",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@effect/platform-node": "4.2.1",
+    "@ras/store": "workspace:*",
+    "effect": "4.2.1"
+  }
+}
