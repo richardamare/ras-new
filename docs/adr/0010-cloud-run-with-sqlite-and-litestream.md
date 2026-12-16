@@ -10,6 +10,8 @@ date: 2026-12-11
 
 # ADR-0010: ras runs as one Cloud Run service with SQLite replicated to Cloud Storage
 
+[ADR-0020](0020-storage-verification.md) makes production use conditional on verifying single-writer access and recovery of acknowledged writes. The instance limit alone cannot establish either guarantee.
+
 ## Context
 
 The current version of ras already runs this way on Google Cloud, within the free tier, with Terraform and deploys from GitHub Actions. The owner chose where ras keeps its data, out of SQLite with Litestream, Cloud SQL for Postgres, and Firestore. The owner picked SQLite with Litestream.

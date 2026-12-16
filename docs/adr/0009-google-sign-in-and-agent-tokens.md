@@ -10,6 +10,8 @@ date: 2026-12-11
 
 # ADR-0009: The owner signs in with Google, and each agent has its own API token
 
+[ADR-0017](0017-mcp-clients.md) adds OAuth for MCP clients. Each connection still identifies an individual agent.
+
 ## Context
 
 ras is reachable from the internet, so every request needs an identity. The owner chose how to sign in, out of Google sign-in, a passkey, and a password or magic link. The owner picked Google sign-in.
